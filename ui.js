@@ -21,6 +21,12 @@
       "--ink": "#13241B", "--ink-2": "#33463B", "--muted": "#5A6E62", "--rule": "#CFDCD3", "--on-ink": "#FFFFFF",
       "--c-person": "#13241B", "--c-role": "#1F6F8B", "--c-org": "#5E7366", "--c-edu": "#9A6B17",
       "--c-project": "#9C3D54", "--c-skill": "#2E7D32", "--c-other": "#6B5BA8", "--hl": "#E9D84A", "--hl-soft": "#F4EDA6" } },
+    // Udaipur: limewashed walls, Lake Pichola blue and the coloured glass of the palace windows
+    udaipur: { label: "Udaipur", dark: false, glass: true, vars: {
+      "--paper": "#F6F0E2", "--surface": "#FFFCF3", "--surface-2": "#FAF4E6", "--paper-2": "#E9DEC6",
+      "--ink": "#1E2240", "--ink-2": "#3B3F5C", "--muted": "#6E6A72", "--rule": "#DCCDAE", "--on-ink": "#FFFCF3",
+      "--c-person": "#1E2240", "--c-role": "#1E5BA8", "--c-org": "#8A6A4A", "--c-edu": "#C47A12",
+      "--c-project": "#B0245A", "--c-skill": "#0E7F6C", "--c-other": "#6C3FA0", "--hl": "#F2B517", "--hl-soft": "#FBE3A0" } },
     slate: { label: "Slate (dark)", dark: true, vars: {
       "--paper": "#12161D", "--surface": "#1B212B", "--surface-2": "#222A36", "--paper-2": "#0C0F14",
       "--ink": "#E8ECF2", "--ink-2": "#C3CAD5", "--muted": "#8D97A6", "--rule": "#2E3746", "--on-ink": "#12161D",
@@ -46,14 +52,15 @@
 
   const CV_SECTIONS = ["profile", "experience", "projects", "education", "skills", "awards", "certifications", "volunteering", "languages", "graph"];
   const DEFAULTS = {
-    theme: "ink",                 // ink | paper | forest | slate | auto
+    theme: "ink",                 // ink | paper | forest | udaipur | slate | auto
     fonts: "grotesk",             // grotesk | inter | work | plex | system
     colors: {},                   // role, org, edu, project, skill, other, highlight: "#rrggbb"
     startView: "graph",           // graph | text
     skills: "folded",             // folded (skill areas only) | shown (every skill)
     startHidden: [],              // legend groups off at first: "exp", "edu", "proj", "other"
     labelSize: "normal",          // small | normal | large
-    features: { search: true, textView: true, download: true, copyLink: true, counting: true },
+    features: { search: true, textView: true, download: true, copyLink: true, counting: true, contactForm: true },
+    contactKey: "",               // Web3Forms access key: messages arrive by email. Empty = the form opens the visitor's email app
     cv: { layout: "classic", accent: "", order: CV_SECTIONS.slice(), titles: {}, linkLabel: "Portfolio" }   // layout: classic | modern | compact; linkLabel: the tailored link's text in the contact line
   };
   const COLOR_VARS = { person: "--c-person", role: "--c-role", org: "--c-org", edu: "--c-edu", project: "--c-project", skill: "--c-skill", other: "--c-other", highlight: "--hl" };
@@ -86,6 +93,7 @@
       startHidden: (Array.isArray(u.startHidden) ? u.startHidden : []).filter((k) => ["exp", "edu", "proj", "other"].includes(k)),
       labelSize: pick(u.labelSize, Object.keys(LABEL_SCALE), DEFAULTS.labelSize),
       features: f,
+      contactKey: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(u.contactKey || "").trim()) ? String(u.contactKey).trim() : "",
       cv: { layout: pick(u.cv?.layout, ["classic", "modern", "compact"], "classic"), accent: hex(u.cv?.accent), order, titles,
             linkLabel: typeof u.cv?.linkLabel === "string" && u.cv.linkLabel.trim() ? u.cv.linkLabel.trim().slice(0, 30) : DEFAULTS.cv.linkLabel }
     };
@@ -99,6 +107,7 @@
     if (ui.startHidden.length) d.startHidden = ui.startHidden;
     const f = {}; Object.keys(DEFAULTS.features).forEach((k) => { if (ui.features[k] !== DEFAULTS.features[k]) f[k] = ui.features[k]; });
     if (Object.keys(f).length) d.features = f;
+    if (ui.contactKey) d.contactKey = ui.contactKey;
     const cv = {};
     if (ui.cv.layout !== "classic") cv.layout = ui.cv.layout;
     if (ui.cv.accent) cv.accent = ui.cv.accent;

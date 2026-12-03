@@ -147,6 +147,9 @@
         ${feat("download", "Download graph (JSON-LD and Turtle)")}
         ${feat("copyLink", "Copy link button")}
         ${feat("counting", "Visit counting", hasCounter ? "Uses your GoatCounter code." : "Needs a GoatCounter code in resume.js; none is set.")}
+        ${feat("contactForm", "Contact form", "A message form under your contact details, behind the Get in touch button.")}
+        ${draft.features.contactForm ? field("Web3Forms access key", `<input type="text" id="cz-contact-key" value="${esc(draft.contactKey)}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" spellcheck="false" autocomplete="off">`,
+          `With a key, messages reach your inbox without the visitor leaving the page. Get one free at <a href="https://web3forms.com" target="_blank" rel="noopener">web3forms.com</a> by entering your email; it's safe to publish. Without one, the form opens the visitor's email app.`) : ""}
       </details>
       <details class="cz-group"><summary>CV and letter</summary>
         ${field("Layout", radios("cvLayout", [["classic", "Classic"], ["modern", "Modern"], ["compact", "Compact"]], draft.cv.layout),
@@ -183,9 +186,15 @@
     }));
     $$("#cz-body [data-feature]").forEach((c) => c.addEventListener("change", () => {
       draft.features[c.dataset.feature] = c.checked;
-      if (c.dataset.feature === "textView") render();
+      if (c.dataset.feature === "textView" || c.dataset.feature === "contactForm") { render(); openGroup(2); }
       changed("features");
     }));
+    $("#cz-contact-key")?.addEventListener("input", (e) => {
+      const k = e.target.value.trim();
+      e.target.setCustomValidity(!k || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(k) ? "" : "That doesn't look like a Web3Forms key.");
+      e.target.reportValidity();
+      draft.contactKey = e.target.validity.valid ? k : ""; changed("contactKey");
+    });
     $$('#cz-body input[name="cvLayout"]').forEach((r) => r.addEventListener("change", () => { draft.cv.layout = r.value; render(); openGroup(3); changed("cv"); if (czTab === "site") showTab("cv"); }));
     $("#cz-accent").addEventListener("input", (e) => { draft.cv.accent = e.target.value; changed("cv"); if (czTab === "site") showTab("cv"); });
     $("#cz-accent").addEventListener("change", () => { render(); openGroup(3); });

@@ -183,6 +183,14 @@
   }
 
   /* ---------------- cytoscape ---------------- */
+  // a hex colour mixed towards white, for the light falling through a glass pane
+  function glassLight(hex, k = 0.55) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+    if (!m) return hex;
+    const v = parseInt(m[1], 16), mix = (c) => Math.round(c + (255 - c) * k);
+    return "#" + [v >> 16, (v >> 8) & 255, v & 255].map((c) => mix(c).toString(16).padStart(2, "0")).join("");   // hex: stop colours are a space-separated list
+  }
+  /* ---------------- cytoscape: graph ---------------- */
   let cy;
   const phoneQuery = window.matchMedia("(max-width: 640px)");
   const isPhone = () => phoneQuery.matches;
@@ -220,6 +228,22 @@
         { selector: "node.hl", style: { "border-width": 6, "border-style": "solid", "border-color": hl, "border-opacity": 1 } },
         { selector: "node.hl.strong", style: { "border-width": 9 } }
       ];
+    // stained glass (Udaipur): each node a lit pane, lighter where the light comes through, with a dark lead line
+    if (window.GRUI?.THEMES?.[document.documentElement.dataset.theme]?.glass) {
+      const lead = css("--ink");
+      base.push(
+        { selector: "node", style: {
+          "background-fill": "radial-gradient", "background-opacity": 0.86,
+          "background-gradient-stop-colors": (n) => `${glassLight(n.data("color"))} ${n.data("color")} ${n.data("color")}`,
+          "background-gradient-stop-positions": "0% 60% 100%",
+          "border-width": 1.6, "border-color": lead, "border-opacity": 0.7 } },
+        { selector: 'node[type="SkillGroup"]', style: { "background-fill": "solid", "background-color": paper, "border-width": 3, "border-color": "data(color)", "border-opacity": 1, shape: "octagon" } },
+        { selector: "node.hidden-item", style: { "background-opacity": 0.35, "border-width": 2.5, "border-style": "dotted", "border-color": ink } },
+        { selector: "node.hl", style: { "border-width": 6, "border-style": "solid", "border-color": hl, "border-opacity": 1 } },
+        { selector: "node.hl.strong", style: { "border-width": 9 } },
+        { selector: "edge", style: { "line-color": css("--rule"), "target-arrow-color": css("--rule") } }
+      );
+    }
     // label size setting: scale every font size
     const k = parseFloat(css("--label-scale")) || 1;
     if (k !== 1) base.forEach((r) => { if (typeof r.style["font-size"] === "number") r.style = { ...r.style, "font-size": r.style["font-size"] * k }; });
@@ -716,10 +740,69 @@
     ...(me.links || []).map((l) => [esc(l.label), `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(String(l.url).replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>`]),
     me.location ? ["Based in", esc(me.location)] : null
   ].filter(Boolean);
+  // A message form under the contact details. With a Web3Forms key (Customize → Features) the message
+  // arrives by email without leaving the page; without one, the form opens the visitor's email app.
+  const formOn = UI.features.contactForm && !!me.email;
   if (contactRows.length) {
     $("#contact-btn").hidden = false;
-    $("#contact-btn").addEventListener("click", () => modal(`Contact ${me.name || ""}`.trim(),
-      `<dl class="contact-list">${contactRows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`));
+    if (formOn) $("#contact-btn").innerHTML = '<span class="wide-label">Get in touch</span><span class="narrow-label">Contact</span>';
+    $("#contact-btn").addEventListener("click", () => {
+      modal(formOn ? "Get in touch" : `Contact ${me.name || ""}`.trim(),
+        `<dl class="contact-list">${contactRows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${formOn ? contactFormHtml() : ""}`);
+      if (formOn) wireContactForm();
+    });
+  }
+  function contactFormHtml() {
+    const first = (me.name || "").split(" ")[0] || "me";
+    const company = forOK ? forLink.company || "" : "";
+    return `<form id="contact-form" class="contact-form" novalidate>
+      <h3>Send ${esc(first)} a message</h3>
+      <div class="cf-row">
+        <label>Your name<input name="name" type="text" autocomplete="name" required maxlength="120"></label>
+        <label>Your email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+      </div>
+      <label><span>Company <span class="muted">(optional)</span></span><input name="company" type="text" autocomplete="organization" maxlength="120" value="${esc(company)}"></label>
+      <label>Message<textarea name="message" rows="5" required maxlength="5000"></textarea></label>
+      <label class="cf-trap" aria-hidden="true">Leave this empty<input name="botcheck" type="text" tabindex="-1" autocomplete="off"></label>
+      <p class="help">${UI.contactKey
+        ? `Your name, email and message are sent to ${esc(first)} by email through <a href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms</a>, only so ${esc(first)} can reply. Nothing is stored on this site.`
+        : `This opens your email app with the message filled in; nothing is sent from this page.`}</p>
+      <p class="cf-status" role="status"></p>
+      <button class="btn ink" type="submit">${UI.contactKey ? "Send message" : "Write in my email app"}</button>
+    </form>`;
+  }
+  function wireContactForm() {
+    const f = $("#contact-form"), status = f.querySelector(".cf-status"), btn = f.querySelector("button[type=submit]");
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const v = Object.fromEntries(new FormData(f).entries());
+      if (v.botcheck) return;                                          // a bot filled the hidden field
+      const missing = !v.name.trim() ? "your name" : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim()) ? "a valid email address" : v.message.trim().length < 5 ? "a message" : "";
+      if (missing) { status.textContent = `Please add ${missing}.`; status.className = "cf-status err"; return; }
+      const via = forOK ? ` (tailored link ${forLink.id})` : "";
+      const subject = `Message from your resume graph${v.company.trim() ? ` · ${v.company.trim()}` : ""}`;
+      if (!UI.contactKey) {
+        const body = `${v.message.trim()}\n\n${v.name.trim()}${v.company.trim() ? `, ${v.company.trim()}` : ""}\n${v.email.trim()}`;
+        location.href = `mailto:${encodeURIComponent(me.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        gcCount("contact-mailto", "Opened email app from contact form", true);
+        return;
+      }
+      btn.disabled = true; status.className = "cf-status"; status.textContent = "Sending…";
+      try {
+        const r = await fetch("https://api.web3forms.com/submit", {
+          method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ access_key: UI.contactKey, subject, from_name: "Resume graph", name: v.name.trim(), email: v.email.trim(),
+            company: v.company.trim(), message: v.message.trim(), page: location.origin + location.pathname + via, botcheck: "" })
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || j.success === false) throw new Error(j.message || `status ${r.status}`);
+        gcCount("contact-sent", "Sent a message", true);                 // the event only: never the message or the address
+        f.innerHTML = `<h3>Thank you</h3><p>Your message is on its way. ${esc((me.name || "").split(" ")[0] || "I")} will reply to ${esc(v.email.trim())}.</p>`;
+      } catch {
+        btn.disabled = false; status.className = "cf-status err";
+        status.innerHTML = `It couldn't be sent just now. Please try again, or <a href="mailto:${esc(me.email)}?subject=${encodeURIComponent(subject)}">email ${esc(me.email)}</a> directly.`;
+      }
+    });
   }
   $("#share-btn").addEventListener("click", async () => {
     await ready;
