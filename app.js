@@ -746,8 +746,7 @@
   if (contactRows.length) {
     const cb = $("#contact-btn");
     cb.hidden = false;
-    const mail = '<svg class="cta-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M3 5.5l7 5.5 7-5.5"/></svg>';
-    cb.innerHTML = mail + (formOn ? '<span class="wide-label">Get in touch</span><span class="narrow-label">Contact</span>' : "<span>Contact</span>");
+    cb.innerHTML = '<span>Say hi!</span><span class="cta-wave" aria-hidden="true">👋</span>';
     // A one-time nudge a few seconds in, so visitors notice it; skipped once they've clicked it this session
     let seen = false; try { seen = sessionStorage.getItem("gr-contact-seen") === "1"; } catch (e) {}
     if (!seen) setTimeout(() => cb.classList.add("nudge"), 3500);
