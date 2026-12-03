@@ -628,7 +628,7 @@
       ${section("volunteering", "Volunteering", "--c-role", vol, nodesOf("Volunteer").length)}
       ${section("skills", "Skills", "--c-skill", groups || ungrouped.length ? `<div class="skills-grid">${groups}${ungrouped.length ? `<div><h3>Other</h3><div class="links">${ungrouped.map((s) => chip(s.id)).join("")}</div></div>` : ""}</div>` : "", shownNodes.filter((n) => n.type === "Skill").length)}
       ${section("more", "Languages and more", "--c-other", more, ["Certification", "Award", "Publication", "Language"].flatMap(nodesOf).length)}
-      ${R.site?.allowPublicGraphExport !== false && UI.features.download ? `<p class="read-foot"><button class="btn ghost small" type="button" id="read-download">Download this graph as JSON-LD or Turtle</button> <a class="read-vocab" href="${esc(window.GRCORE.WEFT_DOCS)}">How the graph is described: the Weft vocabulary</a></p>` : ""}
+      <p class="read-foot">${R.site?.allowPublicGraphExport !== false && UI.features.download ? `<button class="btn ghost small" type="button" id="read-download">Download this graph as JSON-LD or Turtle</button> <a class="read-vocab" href="${esc(window.GRCORE.WEFT_DOCS)}">How the graph is described: the Weft vocabulary</a> ` : ""}<a class="read-vocab" href="privacy.html">Privacy</a></p>
     `;
     $("#read-download")?.addEventListener("click", () => $("#export-graph-btn").click());
     $$("#read-body [data-goto]").forEach((b) => b.addEventListener("click", () => go(b.dataset.goto)));
@@ -765,8 +765,8 @@
       <label>Message<textarea name="message" rows="5" required maxlength="5000"></textarea></label>
       <label class="cf-trap" aria-hidden="true">Leave this empty<input name="botcheck" type="text" tabindex="-1" autocomplete="off"></label>
       <p class="help">${UI.contactKey
-        ? `Your name, email and message are sent to ${esc(first)} by email through <a href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms</a>, only so ${esc(first)} can reply. Nothing is stored on this site.`
-        : `This opens your email app with the message filled in; nothing is sent from this page.`}</p>
+        ? `Your name, email and message are sent to ${esc(first)} by email through <a href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms</a>, only so ${esc(first)} can reply. Nothing is stored on this site. <a href="privacy.html" target="_blank">Privacy</a>`
+        : `This opens your email app with the message filled in; nothing is sent from this page. <a href="privacy.html" target="_blank">Privacy</a>`}</p>
       <p class="cf-status" role="status"></p>
       <button class="btn ink" type="submit">${UI.contactKey ? "Send message" : "Write in my email app"}</button>
     </form>`;

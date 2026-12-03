@@ -125,6 +125,7 @@ a { color: var(--c-role); }
 .toolbar.static { position: sticky; top: 0; right: auto; padding: 18px 24px; justify-content: flex-end; background: linear-gradient(var(--paper) 70%, transparent); }
 
 .hint { position: absolute; left: 28px; bottom: 18px; margin: 0; font-size: 13px; color: var(--muted); z-index: 4; }
+.hint .privacy-link { color: var(--muted); margin-left: 8px; }
 
 .lens-banner {
   position: absolute; left: 50%; transform: translateX(-50%); bottom: 22px; z-index: 7;

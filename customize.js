@@ -63,7 +63,7 @@
     if (font.href) {
       let l = document.getElementById("gr-fonts-preview");
       if (!l) { l = document.createElement("link"); l.id = "gr-fonts-preview"; l.rel = "stylesheet"; document.head.appendChild(l); }
-      if (l.href !== font.href) l.href = font.href;
+      if (l.href !== U.fontUrl(font.href)) l.href = U.fontUrl(font.href);
     }
     const letterRes = cur?.result?.coverLetter ? cur.result : sampleResult();
     le.innerHTML = S.renderLetter(letterRes, cur?.input || {}); S.styleCv(le, draft.cv);

@@ -15,6 +15,7 @@
     "customize.js",
     "styles.css",
     ".nojekyll",
-    "lib"
+    "lib",
+    "fonts"
   ]
 }

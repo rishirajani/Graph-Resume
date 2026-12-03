@@ -36,19 +36,17 @@
   // "auto" follows the visitor's system setting: Ink by day, Slate by night
   const resolveTheme = (t) => (t === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "slate" : "ink") : THEMES[t] ? t : "ink");
 
-  // ---- font pairs: a sans for the interface, a serif for longer reading
-  const G = "https://fonts.googleapis.com/css2?";
+  // ---- font pairs: a sans for the interface, a serif for longer reading. The files are hosted with the
+  // site (fonts/), so opening the page sends nothing to a font service such as Google Fonts.
   const FONTS = {
-    grotesk: { label: "Schibsted Grotesk + Newsreader", sans: '"Schibsted Grotesk", system-ui, sans-serif', serif: '"Newsreader", Georgia, serif',
-      href: G + "family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&display=swap" },
-    inter: { label: "Inter + Source Serif", sans: '"Inter", system-ui, sans-serif', serif: '"Source Serif 4", Georgia, serif',
-      href: G + "family=Inter:wght@400..800&family=Source+Serif+4:opsz,wght@8..60,300..600&display=swap" },
-    work: { label: "Work Sans + Lora", sans: '"Work Sans", system-ui, sans-serif', serif: '"Lora", Georgia, serif',
-      href: G + "family=Work+Sans:wght@400..800&family=Lora:wght@400..600&display=swap" },
-    plex: { label: "IBM Plex Sans + Serif", sans: '"IBM Plex Sans", system-ui, sans-serif', serif: '"IBM Plex Serif", Georgia, serif',
-      href: G + "family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@400;500;600&display=swap" },
+    grotesk: { label: "Schibsted Grotesk + Newsreader", sans: '"Schibsted Grotesk", system-ui, sans-serif', serif: '"Newsreader", Georgia, serif', href: "fonts/grotesk.css" },
+    inter: { label: "Inter + Source Serif", sans: '"Inter", system-ui, sans-serif', serif: '"Source Serif 4", Georgia, serif', href: "fonts/inter.css" },
+    work: { label: "Work Sans + Lora", sans: '"Work Sans", system-ui, sans-serif', serif: '"Lora", Georgia, serif', href: "fonts/work.css" },
+    plex: { label: "IBM Plex Sans + Serif", sans: '"IBM Plex Sans", system-ui, sans-serif', serif: '"IBM Plex Serif", Georgia, serif', href: "fonts/plex.css" },
     system: { label: "System fonts (nothing to download)", sans: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', serif: 'Georgia, "Times New Roman", serif', href: "" }
   };
+  // a font stylesheet's full address: exported CVs and letters are opened from disk, so they need it absolute
+  const fontUrl = (href) => (href ? new URL(href, document.baseURI).href : "");
 
   const CV_SECTIONS = ["profile", "experience", "projects", "education", "skills", "awards", "certifications", "volunteering", "languages", "graph"];
   const DEFAULTS = {
@@ -133,7 +131,7 @@
     let link = document.getElementById("gr-fonts");
     if (font.href) {
       if (!link) { link = document.createElement("link"); link.id = "gr-fonts"; link.rel = "stylesheet"; document.head.appendChild(link); }
-      if (link.href !== font.href) link.href = font.href;
+      if (link.href !== fontUrl(font.href)) link.href = fontUrl(font.href);
     } else if (link) link.remove();
   }
 
@@ -160,5 +158,5 @@
     if (UI.theme === "auto") { applyLook(UI); window.dispatchEvent(new CustomEvent("gr:ui")); }
   });
 
-  window.GRUI = { ui: UI, DEFAULTS, THEMES, FONTS, CV_SECTIONS, COLOR_VARS, merge, diff, applyLook, resolveTheme, previewMode };
+  window.GRUI = { ui: UI, DEFAULTS, THEMES, FONTS, fontUrl, CV_SECTIONS, COLOR_VARS, merge, diff, applyLook, resolveTheme, previewMode };
 })();

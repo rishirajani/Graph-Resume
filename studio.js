@@ -2133,7 +2133,7 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
   }
 
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const fontLink = () => { const f = window.GRUI?.FONTS[window.GRUI.ui.fonts]; return f?.href ? `<link href="${esc(f.href)}" rel="stylesheet">` : ""; };
+  const fontLink = () => { const f = window.GRUI?.FONTS[window.GRUI.ui.fonts]; return f?.href ? `<link href="${esc(window.GRUI.fontUrl(f.href))}" rel="stylesheet">` : ""; };
   function standaloneHtml(root, title) {
     const cssText = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules].map((r) => r.cssText); } catch { return []; } })
       // the page's own rules only: the site's print and narrow-screen rules would change its margins on paper
