@@ -744,9 +744,16 @@
   // arrives by email without leaving the page; without one, the form opens the visitor's email app.
   const formOn = UI.features.contactForm && !!me.email;
   if (contactRows.length) {
-    $("#contact-btn").hidden = false;
-    if (formOn) $("#contact-btn").innerHTML = '<span class="wide-label">Get in touch</span><span class="narrow-label">Contact</span>';
-    $("#contact-btn").addEventListener("click", () => {
+    const cb = $("#contact-btn");
+    cb.hidden = false;
+    const mail = '<svg class="cta-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M3 5.5l7 5.5 7-5.5"/></svg>';
+    cb.innerHTML = mail + (formOn ? '<span class="wide-label">Get in touch</span><span class="narrow-label">Contact</span>' : "<span>Contact</span>");
+    // A one-time nudge a few seconds in, so visitors notice it; skipped once they've clicked it this session
+    let seen = false; try { seen = sessionStorage.getItem("gr-contact-seen") === "1"; } catch (e) {}
+    if (!seen) setTimeout(() => cb.classList.add("nudge"), 3500);
+    cb.addEventListener("animationend", () => cb.classList.remove("nudge"));
+    cb.addEventListener("click", () => {
+      try { sessionStorage.setItem("gr-contact-seen", "1"); } catch (e) {}
       modal(formOn ? "Get in touch" : `Contact ${me.name || ""}`.trim(),
         `<dl class="contact-list">${contactRows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${formOn ? contactFormHtml() : ""}`);
       if (formOn) wireContactForm();
