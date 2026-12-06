@@ -244,7 +244,7 @@
         "Owned launch-critical analytics for a new lending approval journey, defining multi-stage conversion funnels, writing SQL models and delivering dashboards required for product go-live.",
         "Converted manual Excel-based reporting into scalable Apache Superset dashboards and reusable queries; delivered analytics for six clients across two projects and ran demonstrations to support daily adoption by business and marketing teams.",
         "Built Python ELT pipelines connecting Google and Meta advertising data with website engagement and transaction activity via UTM parameters and session identifiers; analyzed high-volume merchant/product click funnels using CleverTap.",
-        "Investigated suspicious transaction patterns associated with inactive merchant storefronts; screened merchant URLs programmatically, coordinated removal of confirmed defunct merchants, and identified duplicates and invalid URLs for master-data cleanup.",
+        "Investigated suspicious transaction patterns associated with inactive merchant storefronts; screened merchant URLs programmatically, coordinated removal of over 100 confirmed defunct merchants that had slipped through, and identified duplicates and invalid URLs for master-data cleanup.",
         "Partnered with product and lending stakeholders on funnel improvements contributing to a reported 14–16% reduction in drop-offs; developed operational monitoring and anomaly alerts and briefed senior stakeholders regularly.",
         "Built 20+ dashboards and 20+ automated alert and reporting jobs, including a tracking system for lender API conversions shared in weekly lender calls, hourly business-performance monitoring for the festive season and daily automated MIS for top lenders; merchant, lender and engineering teams relied on them, including for network hygiene.",
         "Built a real-time tracker for lender transaction-API downtime; ahead of the 2022 festive sale, tightened alert definitions and shortened check intervals, and worked with Engineering to route Superset alerts into OpsGenie for on-call engineers.",
@@ -2582,7 +2582,7 @@
       "@id": "cv:o-flex-defunct",
       "@type": "wfo:Outcome",
       "description": "Over 100 defunct merchants that had slipped through were removed from the network after suspicious transaction patterns on inactive storefronts were investigated",
-      "wfo:fromHighlight": "Investigated suspicious transaction patterns associated with inactive merchant storefronts; screened merchant URLs programmatically, coordinated removal of confirmed defunct merchants, and identified duplicates and invalid URLs for master-data cleanup.",
+      "wfo:fromHighlight": "Investigated suspicious transaction patterns associated with inactive merchant storefronts; screened merchant URLs programmatically, coordinated removal of over 100 confirmed defunct merchants that had slipped through, and identified duplicates and invalid URLs for master-data cleanup.",
       "wfo:measure": {
         "@type": "QuantitativeValue",
         "unitCode": "C62",
