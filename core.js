@@ -76,8 +76,66 @@
     Break: "weft:CareerBreak"
   };
 
+  /* ---------- Results of work (Weft Outcomes, https://w3id.org/weft/outcomes) ----------
+     A role, project or other item can list `outcomes`: what the work led to, the person's part
+     in it, and who confirms or disputes it. Each outcome:
+       { id, text, part: "led" | "contributed" | "supported",
+         from: "words from one of the item's highlights" (optional; links the result to it),
+         measure / baseline: { value | min | max, unit: "P1" (UN/CEFACT code, P1 = percent) } (optional),
+         start, end (optional),
+         statedBy: { name, url, type } and source: { name, url, type } when someone else states it,
+         confirmations: [ { standing, stance, given: "YYYY-MM-DD", about: "part" | "result", by } ] }
+     `by` (who confirmed) is private: it is never published. Status is never stored; it is
+     worked out here the same way as Weft Outcomes' competency questions. */
+  const OUTCOMES_NS = "https://w3id.org/weft/outcomes#";
+  const PARTS = ["led", "contributed", "supported"];
+  const CONFIRMING = ["manager", "client", "assessor", "organisation"];
+  const outcomesOf = (n) => (Array.isArray(n?.outcomes) ? n.outcomes : []);
+  // the one highlight of an item that contains `from`; null if none or more than one does
+  function highlightFor(n, o) {
+    if (!o.from) return null;
+    const hits = clean(n.highlights).filter((h) => h.includes(o.from));
+    return hits.length === 1 ? hits[0] : null;
+  }
+  // "stated", or "confirmed (claimed)" etc.: in a graph the person keeps, every confirmation is
+  // their own report. about: "part" (the person's part, the default) or "result".
+  function outcomeStatus(o, about) {
+    const ks = (o.confirmations || []).filter((k) => (k.about || "part") === about && k.by !== "me");
+    const claimed = (s) => s + " (claimed)";
+    if (ks.some((k) => k.stance === "disputes")) return claimed("disputed");
+    if (ks.some((k) => k.stance === "confirms" && CONFIRMING.includes(k.standing))) return claimed("confirmed");
+    if (ks.some((k) => k.stance === "confirms" && k.standing === "colleague")) return claimed("corroborated");
+    return "stated";
+  }
+  // problems in outcome data, as messages (publishing stops on any)
+  function outcomeProblems(nodes) {
+    const ids = new Set(nodes.map((n) => n.id)), seen = new Set(), out = [];
+    for (const n of nodes) for (const o of outcomesOf(n)) {
+      const where = `${n.id} → outcome ${o.id || "(no id)"}`;
+      if (!o.id || !/^[A-Za-z0-9_-]+$/.test(o.id)) out.push(`${where}: needs an id of letters, digits, - or _.`);
+      else if (ids.has(o.id) || seen.has(o.id)) out.push(`${where}: its id is already used.`);
+      seen.add(o.id);
+      if (!o.text) out.push(`${where}: needs text (what happened).`);
+      if (!PARTS.includes(o.part)) out.push(`${where}: part must be led, contributed or supported.`);
+      if (o.from && !highlightFor(n, o)) out.push(`${where}: "${o.from}" must appear in exactly one of the item's highlights.`);
+      if (o.statedBy && !(o.source && o.source.name)) out.push(`${where}: an outcome someone else states needs a source with a name.`);
+      for (const k of o.confirmations || []) {
+        if (!["manager", "client", "assessor", "organisation", "colleague"].includes(k.standing)) out.push(`${where}: a confirmation's standing must be manager, client, assessor, organisation or colleague.`);
+        if (!["confirms", "disputes"].includes(k.stance)) out.push(`${where}: a confirmation's stance must be confirms or disputes.`);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k.given || "")) out.push(`${where}: a confirmation needs the date it was given (YYYY-MM-DD).`);
+        if (!k.by) out.push(`${where}: a confirmation needs \`by\` (who; kept private).`);
+        if (k.by === "me") out.push(`${where}: a confirmation of your own work never counts; remove it.`);
+      }
+    }
+    return out;
+  }
+  // what visitors may see of an item's outcomes: never who confirmed
+  const publicOutcomes = (n) => (outcomesOf(n).length
+    ? { ...n, outcomes: outcomesOf(n).map((o) => ({ ...o, confirmations: (o.confirmations || []).map(({ by, ...k }) => k) })) }
+    : n);
+
   // version of the shared code; must match release.json (checked when publishing)
-  const VERSION = "1.11.1";
+  const VERSION = "1.12.0";
   // where released versions are announced (copies of the code check this for updates)
   const UPSTREAM = "https://rishirajani.github.io/Graph-Resume/";
   // relations come from Weft, an open vocabulary with permanent IRIs (https://w3id.org/weft)
@@ -100,8 +158,50 @@
     return { label: "Link", url: iri };
   };
 
+  // the outcomes of one item as JSON-LD objects (with the private confirmers only if asked)
+  function outcomeObjects(n, withPrivate) {
+    const qv = (q) => {
+      if (!q) return undefined;
+      const o = { "@type": "QuantitativeValue", unitCode: q.unit };
+      if (q.value != null) o.value = q.value;
+      if (q.min != null) o.minValue = q.min;
+      if (q.max != null) o.maxValue = q.max;
+      return o;
+    };
+    const ref = (id) => ({ "@id": id });
+    const party = (id, p) => ({ "@id": id, "@type": p.type || "Organization", name: p.name, ...(p.url ? { url: p.url } : {}) });
+    return outcomesOf(n).flatMap((o) => {
+      const id = "cv:" + o.id, part = id + "-part", objs = [];
+      const out = { "@id": id, "@type": "wfo:Outcome", description: o.text };
+      const hl = highlightFor(n, o); if (hl) out["wfo:fromHighlight"] = hl;
+      if (o.measure) out["wfo:measure"] = qv(o.measure);
+      if (o.baseline) out["wfo:baseline"] = qv(o.baseline);
+      if (o.start) out.startDate = o.start;
+      if (o.end) out.endDate = o.end;
+      if (o.statedBy) { out["wfo:statedBy"] = ref(id + "-author"); objs.push(party(id + "-author", o.statedBy)); }
+      else out["wfo:statedBy"] = ref("cv:me");
+      if (o.source) { out["wfo:publishedIn"] = ref(id + "-source"); objs.push(party(id + "-source", { type: "WebPage", ...o.source })); }
+      objs.unshift(out);
+      objs.push({ "@id": part, "@type": "wfo:Contribution", "wfo:towards": ref(id), "wfo:by": ref("cv:me"),
+        "wfo:as": ref("wfo:role-" + o.part), "wfo:through": ref("cv:" + n.id), "wfo:statedBy": ref("cv:me") });
+      (o.confirmations || []).forEach((k, i) => {
+        const kid = `${id}-k${i + 1}`;
+        const c = { "@id": kid, "@type": "wfo:Confirmation", "wfo:about": ref(k.about === "result" ? id : part),
+          "wfo:standing": ref("wfo:standing-" + k.standing), "wfo:stance": ref("wfo:stance-" + k.stance), "wfo:statedBy": ref("cv:me"),
+          "prov:generatedAtTime": { "@value": k.given + "T00:00:00Z", "@type": "xsd:dateTime" } };
+        if (withPrivate && k.by) {
+          c["wfo:confirmedBy"] = ref(k.by === "me" ? "cv:me" : kid + "-by");
+          if (k.by !== "me") objs.push({ "@id": kid + "-by", "@type": k.standing === "organisation" ? "Organization" : "Person" });
+        }
+        objs.push(c);
+      });
+      return objs;
+    });
+  }
+
   // base: the site's address ending in "#", e.g. https://example.org/cv/#
-  function toJsonLd(nodes, edges, base) {
+  // withPrivate: include who confirmed outcomes (only for checks, never for the site)
+  function toJsonLd(nodes, edges, base, withPrivate) {
     const graph = nodes.map((n) => {
       const o = { "@id": "cv:" + n.id, "@type": SCHEMA_TYPE[n.type] || "Thing", name: n.label || n.name, "weft:kind": n.type };
       const summary = n.summary || n.description;
@@ -125,33 +225,45 @@
       }
       return o;
     });
+    const results = nodes.flatMap((n) => outcomeObjects(n, withPrivate));
+    // a graph with outcomes names its person, as Weft Outcomes asks
+    if (results.length) graph.push({ "@id": "cv:profile", "@type": "ProfilePage", mainEntity: { "@id": "cv:me" } }, ...results);
     return {
-      "@context": { "@vocab": PREFIXES.schema, cv: base, weft: WEFT_NS, skos: PREFIXES.skos },
+      "@context": { "@vocab": PREFIXES.schema, cv: base, weft: WEFT_NS, skos: PREFIXES.skos,
+        ...(results.length ? { wfo: OUTCOMES_NS, prov: "http://www.w3.org/ns/prov#", xsd: "http://www.w3.org/2001/XMLSchema#" } : {}) },
       "@graph": graph
     };
   }
 
   function toTurtle(doc) {
     const lit = (s) => `"${String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n").replace(/\r/g, "\\r")}"`;
-    const prefixed = { ...PREFIXES, weft: doc["@context"].weft, cv: doc["@context"].cv };
+    const ctx = doc["@context"];
+    const prefixed = { ...PREFIXES, weft: ctx.weft, cv: ctx.cv, ...(ctx.wfo ? { wfo: ctx.wfo, prov: ctx.prov, xsd: ctx.xsd } : {}) };
     const iri = (x) => {
-      if (/^(cv|weft|skos|schema):/.test(x)) return x;
+      if (/^(cv|weft|skos|schema|wfo|prov|xsd):/.test(x)) return x;
       for (const [p, ns] of Object.entries(PREFIXES)) if (x.startsWith(ns) && /^[A-Za-z0-9_-]+$/.test(x.slice(ns.length))) return `${p}:${x.slice(ns.length)}`;
       return `<${x}>`;
     };
-    const term = (k) => (/^(weft|skos):/.test(k) ? k : `schema:${k}`);
-    const typ = (t) => (t.startsWith("weft:") ? t : `schema:${t}`);
+    const term = (k) => (/^(weft|skos|wfo|prov):/.test(k) ? k : `schema:${k}`);
+    const typ = (t) => (/^(weft|wfo):/.test(t) ? t : `schema:${t}`);
     const lines = [...Object.entries(prefixed).map(([p, ns]) => `@prefix ${p}: <${ns}> .`), ""];
-    for (const o of doc["@graph"]) {
-      const po = [`a ${typ(o["@type"])}`];
+    // a value: a link, a typed or plain literal, a number, or a nested node (written as [ … ])
+    const val = (x) => {
+      if (x && typeof x === "object" && x["@id"]) return iri(x["@id"]);
+      if (x && typeof x === "object" && "@value" in x) return `${lit(x["@value"])}^^${x["@type"]}`;
+      if (x && typeof x === "object") return `[ ${props(x).join(" ; ")} ]`;
+      if (typeof x === "number") return Number.isInteger(x) ? String(x) : String(x).includes("e") ? lit(x) + "^^xsd:double" : String(x);
+      return lit(x);
+    };
+    const props = (o) => {
+      const po = o["@type"] ? [`a ${typ(o["@type"])}`] : [];
       for (const [k, v] of Object.entries(o)) {
         if (k.startsWith("@")) continue;
-        const vals = Array.isArray(v) ? v : [v];
-        const objs = vals.map((x) => (x && typeof x === "object" && x["@id"] ? iri(x["@id"]) : lit(x)));
-        po.push(`${term(k)} ${objs.join(", ")}`);
+        po.push(`${term(k)} ${(Array.isArray(v) ? v : [v]).map(val).join(", ")}`);
       }
-      lines.push(`${o["@id"]} ${po.join(" ;\n    ")} .`, "");
-    }
+      return po;
+    };
+    for (const o of doc["@graph"]) lines.push(`${o["@id"]} ${props(o).join(" ;\n    ")} .`, "");
     return lines.join("\n");
   }
 
@@ -161,5 +273,6 @@
     return [me, ...R.nodes];
   }
 
-  root.GRCORE = { VERSION, UPSTREAM, WEFT_NS, WEFT_DOCS, expand, matchLink, PRED, SCHEMA_TYPE, PREFIXES, isPlaceholder, clean, deriveEdges, REF_FIELDS, refsOf, publicSubset, toJsonLd, toTurtle, graphOf };
+  root.GRCORE = { VERSION, UPSTREAM, WEFT_NS, WEFT_DOCS, expand, matchLink, PRED, SCHEMA_TYPE, PREFIXES, isPlaceholder, clean, deriveEdges, REF_FIELDS, refsOf, publicSubset, toJsonLd, toTurtle, graphOf,
+    OUTCOMES_NS, outcomesOf, highlightFor, outcomeStatus, outcomeProblems, publicOutcomes };
 })(typeof window !== "undefined" ? window : globalThis);

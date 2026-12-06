@@ -1,8 +1,8 @@
 {
-  "version": "1.11.1",
-  "date": "2026-11-11",
+  "version": "1.12.0",
+  "date": "2026-12-06",
   "notes": [
-    "Evidence map: the text under the QR code now says what it opens. With a tailored link added to the CV it reads \"tailored to this role\" and prints that link's full address; otherwise it shows your site's address."
+    "Results of your work: a role or project can list outcomes (what happened, whether you led, contributed to or supported it, and who confirms it). They appear under Results on the site, go into the RDF as Weft Outcomes (https://w3id.org/weft/outcomes), and the studio keeps your part honest: it warns when a CV says \"led\" for a result you contributed to, or says a result was confirmed by someone. Optional: resume.js files without outcomes work as before."
   ],
   "files": [
     "index.html",

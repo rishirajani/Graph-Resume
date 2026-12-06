@@ -4,6 +4,9 @@
 @prefix esco: <http://data.europa.eu/esco/skill/> .
 @prefix weft: <https://w3id.org/weft#> .
 @prefix cv: <https://rishirajani.github.io/Graph-Resume/#> .
+@prefix wfo: <https://w3id.org/weft/outcomes#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 cv:me a schema:Person ;
     schema:name "Rishi Rajani" ;
@@ -759,3 +762,156 @@ cv:l-sd a schema:Language ;
     weft:kind "Language" ;
     weft:proficiency "Basic" ;
     skos:exactMatch wd:Q33997 .
+
+cv:profile a schema:ProfilePage ;
+    schema:mainEntity cv:me .
+
+cv:o-nobel-reporting a wfo:Outcome ;
+    schema:description "Manual reporting time fell by about 40% after recurring extraction and reporting were automated" ;
+    wfo:fromHighlight "Automated recurring data extraction and reporting, reducing manual reporting time by approximately 40%; coordinated access to on-premises virtual machines, APIs and data infrastructure." ;
+    wfo:measure [ a schema:QuantitativeValue ; schema:unitCode "P1" ; schema:value 40 ] ;
+    wfo:statedBy cv:me .
+
+cv:o-nobel-reporting-part a wfo:Contribution ;
+    wfo:towards cv:o-nobel-reporting ;
+    wfo:by cv:me ;
+    wfo:as wfo:role-led ;
+    wfo:through cv:r-nobel ;
+    wfo:statedBy cv:me .
+
+cv:o-flex-repeat a wfo:Outcome ;
+    schema:description "Repeat-transaction rates rose by 100-150 basis points after a lending partner restructured a policy that was rejecting repeat transactions" ;
+    wfo:fromHighlight "Made the case, with supporting proof points, for a lending partner to restructure a policy that was rejecting repeat transactions; the change raised repeat rates by 100–150 basis points." ;
+    wfo:statedBy cv:me .
+
+cv:o-flex-repeat-part a wfo:Contribution ;
+    wfo:towards cv:o-flex-repeat ;
+    wfo:by cv:me ;
+    wfo:as wfo:role-contributed ;
+    wfo:through cv:r-flexmoney ;
+    wfo:statedBy cv:me .
+
+cv:o-flex-cardless-rejects a wfo:Outcome ;
+    schema:description "One category of Cardless EMI rejects fell from 20% to 5% after a lender launched Cardless EMI beyond its largest marketplace partner" ;
+    wfo:fromHighlight "Pushed a lender to launch Cardless EMI beyond its largest marketplace partner, cutting one category of rejects from 20% to 5% and lifting success rates by about 10% on average; later encouraged it to restart the programme on other merchants, raising its success rate there by about 5%." ;
+    wfo:measure [ a schema:QuantitativeValue ; schema:unitCode "P1" ; schema:value 5 ] ;
+    wfo:baseline [ a schema:QuantitativeValue ; schema:unitCode "P1" ; schema:value 20 ] ;
+    wfo:statedBy cv:me .
+
+cv:o-flex-cardless-rejects-part a wfo:Contribution ;
+    wfo:towards cv:o-flex-cardless-rejects ;
+    wfo:by cv:me ;
+    wfo:as wfo:role-contributed ;
+    wfo:through cv:r-flexmoney ;
+    wfo:statedBy cv:me .
+
+cv:o-flex-cardless-success a wfo:Outcome ;
+    schema:description "The lender's success rates rose by about 10% on average after the Cardless EMI launch" ;
+    wfo:fromHighlight "Pushed a lender to launch Cardless EMI beyond its largest marketplace partner, cutting one category of rejects from 20% to 5% and lifting success rates by about 10% on average; later encouraged it to restart the programme on other merchants, raising its success rate there by about 5%." ;
+    wfo:measure [ a schema:QuantitativeValue ; schema:unitCode "P1" ; schema:value 10 ] ;
+    wfo:statedBy cv:me .
+
+cv:o-flex-cardless-success-part a wfo:Contribution ;
+    wfo:towards cv:o-flex-cardless-success ;
+    wfo:by cv:me ;
+    wfo:as wfo:role-contributed ;
+    wfo:through cv:r-flexmoney ;
+    wfo:statedBy cv:me .
+
+cv:o-flex-cardless-restart a wfo:Outcome ;
+    schema:description "The lender's success rate on other merchants rose by about 5% after it restarted the programme there" ;
+    wfo:fromHighlight "Pushed a lender to launch Cardless EMI beyond its largest marketplace partner, cutting one category of rejects from 20% to 5% and lifting success rates by about 10% on average; later encouraged it to restart the programme on other merchants, raising its success rate there by about 5%." ;
+    wfo:measure [ a schema:QuantitativeValue ; schema:unitCode "P1" ; schema:value 5 ] ;
+    wfo:statedBy cv:me .
+
+cv:o-flex-cardless-restart-part a wfo:Contribution ;
+    wfo:towards cv:o-flex-cardless-restart ;
+    wfo:by cv:me ;
+    wfo:as wfo:role-contributed ;
+    wfo:through cv:r-flexmoney ;
+    wfo:statedBy cv:me .
+
+cv:o-flex-dropoffs a wfo:Outcome ;
+    schema:description "Drop-offs in the lending funnel fell by a reported 14-16% after funnel improvements" ;
+    wfo:fromHighlight "Partnered with product and lending stakeholders on funnel improvements contributing to a reported 14–16% reduction in drop-offs; developed operational monitoring and anomaly alerts and briefed senior stakeholders regularly." ;
+    wfo:measure [ a schema:QuantitativeValue ; schema:unitCode "P1" ; schema:minValue 14 ; schema:maxValue 16 ] ;
+    wfo:statedBy cv:me .
+
+cv:o-flex-dropoffs-part a wfo:Contribution ;
+    wfo:towards cv:o-flex-dropoffs ;
+    wfo:by cv:me ;
+    wfo:as wfo:role-contributed ;
+    wfo:through cv:r-flexmoney ;
+    wfo:statedBy cv:me .
+
+cv:o-flex-activations a wfo:Outcome ;
+    schema:description "Campaign activations grew over 2.5x after proof points from the December 2021 campaigns improved the growth-hacking campaigns" ;
+    wfo:fromHighlight "Generated proof points from the December 2021 digital campaigns that helped improve the growth-hacking campaigns, contributing to over 2.5x growth in campaign activations; set up automated CleverTap journeys for users activating through lender campaigns, converting at about 4% for one lender." ;
+    wfo:measure [ a schema:QuantitativeValue ; schema:unitCode "C62" ; schema:minValue 2.5 ] ;
+    wfo:statedBy cv:me .
+
+cv:o-flex-activations-part a wfo:Contribution ;
+    wfo:towards cv:o-flex-activations ;
+    wfo:by cv:me ;
+    wfo:as wfo:role-contributed ;
+    wfo:through cv:r-flexmoney ;
+    wfo:statedBy cv:me .
+
+cv:o-flex-defunct a wfo:Outcome ;
+    schema:description "Over 100 defunct merchants that had slipped through were removed from the network after suspicious transaction patterns on inactive storefronts were investigated" ;
+    wfo:fromHighlight "Investigated suspicious transaction patterns associated with inactive merchant storefronts; screened merchant URLs programmatically, coordinated removal of confirmed defunct merchants, and identified duplicates and invalid URLs for master-data cleanup." ;
+    wfo:measure [ a schema:QuantitativeValue ; schema:unitCode "C62" ; schema:minValue 100 ] ;
+    wfo:statedBy cv:me .
+
+cv:o-flex-defunct-part a wfo:Contribution ;
+    wfo:towards cv:o-flex-defunct ;
+    wfo:by cv:me ;
+    wfo:as wfo:role-led ;
+    wfo:through cv:r-flexmoney ;
+    wfo:statedBy cv:me .
+
+cv:o-flex-flexathon a wfo:Outcome ;
+    schema:description "The team's Transactions as a Service pitch received recognition at the Flexathon 1.0 hackathon" ;
+    wfo:fromHighlight "Led a team at the Flexathon 1.0 hackathon pitching Transactions as a Service, letting customers order with Cardless EMI directly from product-page widgets; the team received recognition." ;
+    wfo:statedBy cv:me .
+
+cv:o-flex-flexathon-part a wfo:Contribution ;
+    wfo:towards cv:o-flex-flexathon ;
+    wfo:by cv:me ;
+    wfo:as wfo:role-led ;
+    wfo:through cv:r-flexmoney ;
+    wfo:statedBy cv:me .
+
+cv:o-weft-w3id a wfo:Outcome ;
+    schema:description "Weft's permanent identifiers were accepted into w3id.org" ;
+    wfo:fromHighlight "Gave every term a permanent w3id.org IRI that resolves by content negotiation, with versioned IRIs for each release (weft/1.0) and a changelog." ;
+    wfo:statedBy cv:o-weft-w3id-author ;
+    wfo:publishedIn cv:o-weft-w3id-source .
+
+cv:o-weft-w3id-author a schema:Organization ;
+    schema:name "W3C Permanent Identifier Community Group (w3id.org)" ;
+    schema:url "https://w3id.org/" .
+
+cv:o-weft-w3id-source a schema:WebPage ;
+    schema:name "perma-id/w3id.org pull request 7090: weft" ;
+    schema:url "https://github.com/perma-id/w3id.org/pull/7090" .
+
+cv:o-weft-w3id-part a wfo:Contribution ;
+    wfo:towards cv:o-weft-w3id ;
+    wfo:by cv:me ;
+    wfo:as wfo:role-led ;
+    wfo:through cv:p-weft ;
+    wfo:statedBy cv:me .
+
+cv:o-heat-validation a wfo:Outcome ;
+    schema:description "The heat-risk ranking agreed with Landsat surface temperature (Spearman rho = 0.61 across 400 grid cells)" ;
+    wfo:fromHighlight "Validated the ranking against a published benchmark (Theeuwes et al., 2017) and Landsat 8/9 surface temperature, handling scene selection, cloud masking and overpass-time checks (Spearman ρ = 0.61 across 400 grid cells), and tested robustness with a ±25% weight sensitivity analysis." ;
+    wfo:measure [ a schema:QuantitativeValue ; schema:unitCode "C62" ; schema:value 0.61 ] ;
+    wfo:statedBy cv:me .
+
+cv:o-heat-validation-part a wfo:Contribution ;
+    wfo:towards cv:o-heat-validation ;
+    wfo:by cv:me ;
+    wfo:as wfo:role-led ;
+    wfo:through cv:p-heat ;
+    wfo:statedBy cv:me .

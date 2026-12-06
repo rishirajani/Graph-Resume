@@ -3,7 +3,10 @@
     "@vocab": "https://schema.org/",
     "cv": "https://rishirajani.github.io/Graph-Resume/#",
     "weft": "https://w3id.org/weft#",
-    "skos": "http://www.w3.org/2004/02/skos/core#"
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "wfo": "https://w3id.org/weft/outcomes#",
+    "prov": "http://www.w3.org/ns/prov#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
   },
   "@graph": [
     {
@@ -2335,6 +2338,382 @@
           "@id": "http://www.wikidata.org/entity/Q33997"
         }
       ]
+    },
+    {
+      "@id": "cv:profile",
+      "@type": "ProfilePage",
+      "mainEntity": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-nobel-reporting",
+      "@type": "wfo:Outcome",
+      "description": "Manual reporting time fell by about 40% after recurring extraction and reporting were automated",
+      "wfo:fromHighlight": "Automated recurring data extraction and reporting, reducing manual reporting time by approximately 40%; coordinated access to on-premises virtual machines, APIs and data infrastructure.",
+      "wfo:measure": {
+        "@type": "QuantitativeValue",
+        "unitCode": "P1",
+        "value": 40
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-nobel-reporting-part",
+      "@type": "wfo:Contribution",
+      "wfo:towards": {
+        "@id": "cv:o-nobel-reporting"
+      },
+      "wfo:by": {
+        "@id": "cv:me"
+      },
+      "wfo:as": {
+        "@id": "wfo:role-led"
+      },
+      "wfo:through": {
+        "@id": "cv:r-nobel"
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-flex-repeat",
+      "@type": "wfo:Outcome",
+      "description": "Repeat-transaction rates rose by 100-150 basis points after a lending partner restructured a policy that was rejecting repeat transactions",
+      "wfo:fromHighlight": "Made the case, with supporting proof points, for a lending partner to restructure a policy that was rejecting repeat transactions; the change raised repeat rates by 100–150 basis points.",
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-flex-repeat-part",
+      "@type": "wfo:Contribution",
+      "wfo:towards": {
+        "@id": "cv:o-flex-repeat"
+      },
+      "wfo:by": {
+        "@id": "cv:me"
+      },
+      "wfo:as": {
+        "@id": "wfo:role-contributed"
+      },
+      "wfo:through": {
+        "@id": "cv:r-flexmoney"
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-flex-cardless-rejects",
+      "@type": "wfo:Outcome",
+      "description": "One category of Cardless EMI rejects fell from 20% to 5% after a lender launched Cardless EMI beyond its largest marketplace partner",
+      "wfo:fromHighlight": "Pushed a lender to launch Cardless EMI beyond its largest marketplace partner, cutting one category of rejects from 20% to 5% and lifting success rates by about 10% on average; later encouraged it to restart the programme on other merchants, raising its success rate there by about 5%.",
+      "wfo:measure": {
+        "@type": "QuantitativeValue",
+        "unitCode": "P1",
+        "value": 5
+      },
+      "wfo:baseline": {
+        "@type": "QuantitativeValue",
+        "unitCode": "P1",
+        "value": 20
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-flex-cardless-rejects-part",
+      "@type": "wfo:Contribution",
+      "wfo:towards": {
+        "@id": "cv:o-flex-cardless-rejects"
+      },
+      "wfo:by": {
+        "@id": "cv:me"
+      },
+      "wfo:as": {
+        "@id": "wfo:role-contributed"
+      },
+      "wfo:through": {
+        "@id": "cv:r-flexmoney"
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-flex-cardless-success",
+      "@type": "wfo:Outcome",
+      "description": "The lender's success rates rose by about 10% on average after the Cardless EMI launch",
+      "wfo:fromHighlight": "Pushed a lender to launch Cardless EMI beyond its largest marketplace partner, cutting one category of rejects from 20% to 5% and lifting success rates by about 10% on average; later encouraged it to restart the programme on other merchants, raising its success rate there by about 5%.",
+      "wfo:measure": {
+        "@type": "QuantitativeValue",
+        "unitCode": "P1",
+        "value": 10
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-flex-cardless-success-part",
+      "@type": "wfo:Contribution",
+      "wfo:towards": {
+        "@id": "cv:o-flex-cardless-success"
+      },
+      "wfo:by": {
+        "@id": "cv:me"
+      },
+      "wfo:as": {
+        "@id": "wfo:role-contributed"
+      },
+      "wfo:through": {
+        "@id": "cv:r-flexmoney"
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-flex-cardless-restart",
+      "@type": "wfo:Outcome",
+      "description": "The lender's success rate on other merchants rose by about 5% after it restarted the programme there",
+      "wfo:fromHighlight": "Pushed a lender to launch Cardless EMI beyond its largest marketplace partner, cutting one category of rejects from 20% to 5% and lifting success rates by about 10% on average; later encouraged it to restart the programme on other merchants, raising its success rate there by about 5%.",
+      "wfo:measure": {
+        "@type": "QuantitativeValue",
+        "unitCode": "P1",
+        "value": 5
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-flex-cardless-restart-part",
+      "@type": "wfo:Contribution",
+      "wfo:towards": {
+        "@id": "cv:o-flex-cardless-restart"
+      },
+      "wfo:by": {
+        "@id": "cv:me"
+      },
+      "wfo:as": {
+        "@id": "wfo:role-contributed"
+      },
+      "wfo:through": {
+        "@id": "cv:r-flexmoney"
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-flex-dropoffs",
+      "@type": "wfo:Outcome",
+      "description": "Drop-offs in the lending funnel fell by a reported 14-16% after funnel improvements",
+      "wfo:fromHighlight": "Partnered with product and lending stakeholders on funnel improvements contributing to a reported 14–16% reduction in drop-offs; developed operational monitoring and anomaly alerts and briefed senior stakeholders regularly.",
+      "wfo:measure": {
+        "@type": "QuantitativeValue",
+        "unitCode": "P1",
+        "minValue": 14,
+        "maxValue": 16
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-flex-dropoffs-part",
+      "@type": "wfo:Contribution",
+      "wfo:towards": {
+        "@id": "cv:o-flex-dropoffs"
+      },
+      "wfo:by": {
+        "@id": "cv:me"
+      },
+      "wfo:as": {
+        "@id": "wfo:role-contributed"
+      },
+      "wfo:through": {
+        "@id": "cv:r-flexmoney"
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-flex-activations",
+      "@type": "wfo:Outcome",
+      "description": "Campaign activations grew over 2.5x after proof points from the December 2021 campaigns improved the growth-hacking campaigns",
+      "wfo:fromHighlight": "Generated proof points from the December 2021 digital campaigns that helped improve the growth-hacking campaigns, contributing to over 2.5x growth in campaign activations; set up automated CleverTap journeys for users activating through lender campaigns, converting at about 4% for one lender.",
+      "wfo:measure": {
+        "@type": "QuantitativeValue",
+        "unitCode": "C62",
+        "minValue": 2.5
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-flex-activations-part",
+      "@type": "wfo:Contribution",
+      "wfo:towards": {
+        "@id": "cv:o-flex-activations"
+      },
+      "wfo:by": {
+        "@id": "cv:me"
+      },
+      "wfo:as": {
+        "@id": "wfo:role-contributed"
+      },
+      "wfo:through": {
+        "@id": "cv:r-flexmoney"
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-flex-defunct",
+      "@type": "wfo:Outcome",
+      "description": "Over 100 defunct merchants that had slipped through were removed from the network after suspicious transaction patterns on inactive storefronts were investigated",
+      "wfo:fromHighlight": "Investigated suspicious transaction patterns associated with inactive merchant storefronts; screened merchant URLs programmatically, coordinated removal of confirmed defunct merchants, and identified duplicates and invalid URLs for master-data cleanup.",
+      "wfo:measure": {
+        "@type": "QuantitativeValue",
+        "unitCode": "C62",
+        "minValue": 100
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-flex-defunct-part",
+      "@type": "wfo:Contribution",
+      "wfo:towards": {
+        "@id": "cv:o-flex-defunct"
+      },
+      "wfo:by": {
+        "@id": "cv:me"
+      },
+      "wfo:as": {
+        "@id": "wfo:role-led"
+      },
+      "wfo:through": {
+        "@id": "cv:r-flexmoney"
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-flex-flexathon",
+      "@type": "wfo:Outcome",
+      "description": "The team's Transactions as a Service pitch received recognition at the Flexathon 1.0 hackathon",
+      "wfo:fromHighlight": "Led a team at the Flexathon 1.0 hackathon pitching Transactions as a Service, letting customers order with Cardless EMI directly from product-page widgets; the team received recognition.",
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-flex-flexathon-part",
+      "@type": "wfo:Contribution",
+      "wfo:towards": {
+        "@id": "cv:o-flex-flexathon"
+      },
+      "wfo:by": {
+        "@id": "cv:me"
+      },
+      "wfo:as": {
+        "@id": "wfo:role-led"
+      },
+      "wfo:through": {
+        "@id": "cv:r-flexmoney"
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-weft-w3id",
+      "@type": "wfo:Outcome",
+      "description": "Weft's permanent identifiers were accepted into w3id.org",
+      "wfo:fromHighlight": "Gave every term a permanent w3id.org IRI that resolves by content negotiation, with versioned IRIs for each release (weft/1.0) and a changelog.",
+      "wfo:statedBy": {
+        "@id": "cv:o-weft-w3id-author"
+      },
+      "wfo:publishedIn": {
+        "@id": "cv:o-weft-w3id-source"
+      }
+    },
+    {
+      "@id": "cv:o-weft-w3id-author",
+      "@type": "Organization",
+      "name": "W3C Permanent Identifier Community Group (w3id.org)",
+      "url": "https://w3id.org/"
+    },
+    {
+      "@id": "cv:o-weft-w3id-source",
+      "@type": "WebPage",
+      "name": "perma-id/w3id.org pull request 7090: weft",
+      "url": "https://github.com/perma-id/w3id.org/pull/7090"
+    },
+    {
+      "@id": "cv:o-weft-w3id-part",
+      "@type": "wfo:Contribution",
+      "wfo:towards": {
+        "@id": "cv:o-weft-w3id"
+      },
+      "wfo:by": {
+        "@id": "cv:me"
+      },
+      "wfo:as": {
+        "@id": "wfo:role-led"
+      },
+      "wfo:through": {
+        "@id": "cv:p-weft"
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-heat-validation",
+      "@type": "wfo:Outcome",
+      "description": "The heat-risk ranking agreed with Landsat surface temperature (Spearman rho = 0.61 across 400 grid cells)",
+      "wfo:fromHighlight": "Validated the ranking against a published benchmark (Theeuwes et al., 2017) and Landsat 8/9 surface temperature, handling scene selection, cloud masking and overpass-time checks (Spearman ρ = 0.61 across 400 grid cells), and tested robustness with a ±25% weight sensitivity analysis.",
+      "wfo:measure": {
+        "@type": "QuantitativeValue",
+        "unitCode": "C62",
+        "value": 0.61
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-heat-validation-part",
+      "@type": "wfo:Contribution",
+      "wfo:towards": {
+        "@id": "cv:o-heat-validation"
+      },
+      "wfo:by": {
+        "@id": "cv:me"
+      },
+      "wfo:as": {
+        "@id": "wfo:role-led"
+      },
+      "wfo:through": {
+        "@id": "cv:p-heat"
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
     }
   ]
 }

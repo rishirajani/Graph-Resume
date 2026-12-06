@@ -994,6 +994,12 @@
       const summary = n.summary || n.description;
       if (summary && !G.isPlaceholder(summary)) o.summary = summary;
       const hls = G.clean(n.highlights); if (hls.length) o.highlights = hls;
+      // results of the work: what happened, how much of it the candidate carried, and who backs it
+      const C = window.GRCORE, outs = C.outcomesOf ? C.outcomesOf(n) : [];
+      if (outs.length) o.outcomes = outs.map((x) => ({
+        result: x.text, candidatePart: x.part, ...(x.statedBy ? { publishedBy: x.statedBy.name } : {}),
+        status: { candidatePart: C.outcomeStatus(x, "part"), result: C.outcomeStatus(x, "result") }
+      }));
       if (n.skills?.length) o.skills = n.skills;
       if (n.partOf) o.partOf = n.partOf;
       if (n.promotedFrom) o.promotedFrom = n.promotedFrom;
@@ -1024,6 +1030,7 @@ Hard rules
 5. Bullets start with a strong past-tense verb (present tense for current work), are concrete, at most 28 words. ${limits}
 6. Choose projects by relevance to this job. The app lists projects, education, awards and certifications newest first, and experience newest first and combines a role with the role it was promoted from (promotedFrom), so list experience in any order and do not write a bullet that only states a promotion. Leave out nodes that do not help this application, with one exception: always include current roles (no end date), even unrelated ones, with at least one short bullet, so the timeline has no apparent gap. "Volunteer" nodes never go in experience; list each current one in "volunteering" with one or two short bullets (the candidate removes the section per CV when it doesn't help), and a finished one only when it helps this application. Likewise include a "Break" node in experience (using its id, with its summary condensed into one bullet) whenever omitting it would leave an unexplained gap of six months or more between the roles you list.
 7. Keep the graph's limiting words when you rephrase a fact: "proof of concept", "prototype", "pilot", "co-defined", "together with", "supported", "part-time", "coursework" and the like stay attached to that fact in the CV and the letter. Never turn a proof of concept into a production system or a shared result into a solo one.
+7b. Some nodes list "outcomes": results the work led to. "candidatePart" is how much of that result the candidate carried. "led" may be written as led or drove; "contributed" only as contributed to, helped or worked with others on, never as led, drove, spearheaded, headed or owned; "supported" only as supported. Unless the candidate led it, a result belongs to the team or organisation: write what the candidate did and what it contributed to, never that the candidate alone achieved it. "status" says who backs a result: "stated" means only the candidate says so, and "(claimed)" means the candidate reports that someone confirmed it, which nobody has verified. Never write that a result was confirmed, verified, endorsed or approved by anyone. Outcomes restate facts that are also in highlights; use each figure once.
 8. Skills with "evidence": "coursework only" were learned in a degree, not used in work or projects. Include one only if the job asks for it, and then only in a skill group named for coursework (in ${lang}, e.g. "Coursework"), never in bullets or the profile as practical experience.
 8b. In English, use ${british ? "British spelling (organise, recognised, modelling, colour, centre)" : "American spelling (organize, recognized, analyze, modeling, color, center), as the graph does"} consistently in the CV and the letter.
 9. If the candidate's availability is given, state it once, in the cover letter's last paragraph, in your own words. Otherwise say nothing about start dates.
@@ -1231,6 +1238,31 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
       texts.forEach((t) => (String(t).match(AMERICAN_RE) || []).forEach((w) => found.set(w, toBritish(w))));
       if (found.size) warnings.push(`American spellings in a British-English CV or letter: ${[...found].map(([a, b]) => `${a} → ${b}`).join(", ")}. Fix them in the text, or choose American spelling before generating.`);
     }
+
+    // results of the work: a part the candidate contributed to or supported must not read as led,
+    // and a reported confirmation must not read as verified
+    const C = window.GRCORE, LEAD_RE = /\b(?:led|leading|drove|driving|spearheaded|headed|owned|single-handedly)\b/i;
+    const figures = (t) => (String(t).match(/\d+(?:[.,]\d+)?/g) || []).map(norm).filter((x) => !/^(19|20)\d\d$/.test(x));
+    // the outcome a sentence is about: every figure of it appears, and no other outcome matches more figures
+    const aboutOutcome = (text, outs) => {
+      const tf = figures(text), hits = outs.map((x) => ({ ...x, fs: figures(x.o.text) })).filter((x) => x.fs.length && x.fs.every((f) => tf.includes(f)));
+      const most = Math.max(0, ...hits.map((x) => x.fs.length));
+      return hits.filter((x) => x.fs.length === most);
+    };
+    const inflated = (text, outs, where) => {
+      const verb = (String(text).match(LEAD_RE) || [])[0];
+      if (!verb) return;
+      aboutOutcome(text, outs).filter(({ o }) => o.part !== "led").forEach(({ n, o }) =>
+        warnings.push(`${where || n.label}: you ${o.part === "contributed" ? "contributed to" : "supported"} "${o.text.slice(0, 60)}…"${where ? ` (${n.label})` : ""}, but it says "${verb}". Say what you did and what it contributed to.`));
+    };
+    [...(cv.experience || []), ...(cv.projects || [])].forEach((x) => {
+      const n = byId.get(x.id), outs = (C.outcomesOf ? C.outcomesOf(n) : []).map((o) => ({ n, o }));
+      (x.bullets || []).forEach((b) => inflated(b, outs));
+    });
+    const allOuts = allNodes.flatMap((n) => (C.outcomesOf ? C.outcomesOf(n) : []).map((o) => ({ n, o })));
+    (result.coverLetter?.paragraphs || []).forEach((p) => String(p).split(/(?<=[.!?])\s+/).forEach((sentence) => inflated(sentence, allOuts, "Cover letter")));
+    const verified = texts.filter((t) => /\b(?:confirmed|verified|endorsed|validated|approved|certified)\s+by\b/i.test(String(t)));
+    if (verified.length) warnings.push(`The CV or letter says something was confirmed or verified by someone ("${String(verified[0]).match(/\b\w+\s+by\b[^.,;]*/i)[0]}"). Confirmations in your graph are your own report; say what you did instead.`);
 
     // drafts used
     const used = new Set([...(cv.experience || []), ...(cv.projects || []), ...(cv.education || []), ...(cv.volunteering || [])].map((x) => x.id));

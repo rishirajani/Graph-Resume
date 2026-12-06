@@ -59,6 +59,19 @@ window.RESUME = {
         "Deployed the company's business-intelligence platform, NHPL BizIntel, on Apache Superset 3.0 with Docker Compose: company branding, a PostgreSQL metadata store with Redis, and database drivers for SAP HANA, SQL Server, MySQL and PostgreSQL.",
         "Built a custom Superset image with Firefox and GeckoDriver so scheduled email reports and alerts could render dashboard screenshots, delivered via Office 365 SMTP; added Prophet for forecasting and enabled native filters, Jinja templating and full CSV export."
       ],
+      "outcomes": [
+        {
+          "id": "o-nobel-reporting",
+          "part": "led",
+          "from": "reducing manual reporting time",
+          "text": "Manual reporting time fell by about 40% after recurring extraction and reporting were automated",
+          "measure": {
+            "value": 40,
+            "unit": "P1"
+          },
+          "confirmations": []
+        }
+      ],
       "skills": [
         "s-python",
         "s-sap",
@@ -119,6 +132,93 @@ window.RESUME = {
         "Analyzed surveys of transacting and ineligible customers to validate the new-to-bank business case and build user personas.",
         "Onboarded new colleagues on the database schema, Athena, Redshift, CleverTap and Superset.",
         "Led a team at the Flexathon 1.0 hackathon pitching Transactions as a Service, letting customers order with Cardless EMI directly from product-page widgets; the team received recognition."
+      ],
+      "outcomes": [
+        {
+          "id": "o-flex-repeat",
+          "part": "contributed",
+          "from": "basis points",
+          "text": "Repeat-transaction rates rose by 100-150 basis points after a lending partner restructured a policy that was rejecting repeat transactions",
+          "confirmations": []
+        },
+        {
+          "id": "o-flex-cardless-rejects",
+          "part": "contributed",
+          "from": "Cardless EMI beyond",
+          "text": "One category of Cardless EMI rejects fell from 20% to 5% after a lender launched Cardless EMI beyond its largest marketplace partner",
+          "baseline": {
+            "value": 20,
+            "unit": "P1"
+          },
+          "measure": {
+            "value": 5,
+            "unit": "P1"
+          },
+          "confirmations": []
+        },
+        {
+          "id": "o-flex-cardless-success",
+          "part": "contributed",
+          "from": "Cardless EMI beyond",
+          "text": "The lender's success rates rose by about 10% on average after the Cardless EMI launch",
+          "measure": {
+            "value": 10,
+            "unit": "P1"
+          },
+          "confirmations": []
+        },
+        {
+          "id": "o-flex-cardless-restart",
+          "part": "contributed",
+          "from": "Cardless EMI beyond",
+          "text": "The lender's success rate on other merchants rose by about 5% after it restarted the programme there",
+          "measure": {
+            "value": 5,
+            "unit": "P1"
+          },
+          "confirmations": []
+        },
+        {
+          "id": "o-flex-dropoffs",
+          "part": "contributed",
+          "from": "14–16%",
+          "text": "Drop-offs in the lending funnel fell by a reported 14-16% after funnel improvements",
+          "measure": {
+            "min": 14,
+            "max": 16,
+            "unit": "P1"
+          },
+          "confirmations": []
+        },
+        {
+          "id": "o-flex-activations",
+          "part": "contributed",
+          "from": "2.5x",
+          "text": "Campaign activations grew over 2.5x after proof points from the December 2021 campaigns improved the growth-hacking campaigns",
+          "measure": {
+            "min": 2.5,
+            "unit": "C62"
+          },
+          "confirmations": []
+        },
+        {
+          "id": "o-flex-defunct",
+          "part": "led",
+          "from": "defunct merchants",
+          "text": "Over 100 defunct merchants that had slipped through were removed from the network after suspicious transaction patterns on inactive storefronts were investigated",
+          "measure": {
+            "min": 100,
+            "unit": "C62"
+          },
+          "confirmations": []
+        },
+        {
+          "id": "o-flex-flexathon",
+          "part": "led",
+          "from": "Flexathon",
+          "text": "The team's Transactions as a Service pitch received recognition at the Flexathon 1.0 hackathon",
+          "confirmations": []
+        }
       ],
       "skills": [
         "s-kpi",
@@ -423,6 +523,23 @@ window.RESUME = {
         "Linked 69 skills and 5 languages to Wikidata and ESCO with SKOS exactMatch/closeMatch mappings.",
         "Validated the published graph with SHACL shapes and domain/range checks in a GitHub Actions pipeline that blocks publishing on violations."
       ],
+      "outcomes": [
+        {
+          "id": "o-weft-w3id",
+          "part": "led",
+          "from": "permanent w3id.org IRI",
+          "text": "Weft's permanent identifiers were accepted into w3id.org",
+          "statedBy": {
+            "name": "W3C Permanent Identifier Community Group (w3id.org)",
+            "url": "https://w3id.org/"
+          },
+          "source": {
+            "name": "perma-id/w3id.org pull request 7090: weft",
+            "url": "https://github.com/perma-id/w3id.org/pull/7090"
+          },
+          "confirmations": []
+        }
+      ],
       "skills": [
         "s-ontology",
         "s-owl",
@@ -499,6 +616,19 @@ window.RESUME = {
         "Replaced hard-coded indicators with measured data: topographic exposure from DGM1 terrain (TPI) instead of fixed per-zone basin depths, and Copernicus CLMS tree canopy and imperviousness instead of a fixed imperviousness of 0.80.",
         "Added a 100 m sub-zone grid of 400 cells that re-resolves four of the six indicators per cell, turning four flat zone scores into a continuous risk gradient.",
         "Validated the ranking against a published benchmark (Theeuwes et al., 2017) and Landsat 8/9 surface temperature, handling scene selection, cloud masking and overpass-time checks (Spearman ρ = 0.61 across 400 grid cells), and tested robustness with a ±25% weight sensitivity analysis."
+      ],
+      "outcomes": [
+        {
+          "id": "o-heat-validation",
+          "part": "led",
+          "from": "Spearman",
+          "text": "The heat-risk ranking agreed with Landsat surface temperature (Spearman rho = 0.61 across 400 grid cells)",
+          "measure": {
+            "value": 0.61,
+            "unit": "C62"
+          },
+          "confirmations": []
+        }
       ],
       "skills": [
         "s-rdf",

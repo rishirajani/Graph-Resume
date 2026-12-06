@@ -492,6 +492,23 @@
     const fmt = (xs) => xs.map((x, i) => link(x) + `<span class="muted">${esc(ids(xs)[i])}</span>`).join(", ");
     return `<p class="matches">${ex.length ? `Same as ${fmt(ex)}` : ""}${ex.length && cl.length ? "; related: " : cl.length ? "Related: " : ""}${cl.length ? fmt(cl) : ""}</p>`;
   }
+  // results of an item's work (Weft Outcomes): what happened, the person's part, and its status
+  const PART_LABEL = { led: "Led", contributed: "Contributed", supported: "Supported" };
+  function outcomesHtml(n, heading) {
+    const G = window.GRCORE, os = G.outcomesOf ? G.outcomesOf(n) : [];
+    if (!os.length) return "";
+    const first = String(me.name || me.label || "").split(" ")[0] || "The person";
+    const badge = (st) => `<span class="o-status${st === "stated" ? "" : " claimed"}" title="${esc(st === "stated"
+      ? `Only ${first} says so.` : `${first} reports this; it isn't independently verified.`)}">${esc(st)}</span>`;
+    const li = (o) => {
+      const part = G.outcomeStatus(o, "part"), result = G.outcomeStatus(o, "result");
+      const bits = [`<span class="o-part">${esc(PART_LABEL[o.part] || o.part)}</span>`, badge(part)];
+      if (result !== "stated") bits.push(`result ${badge(result)}`);
+      if (o.statedBy) bits.push(`result published by ${esc(o.statedBy.name)}${o.source?.url ? ` (<a href="${esc(o.source.url)}" target="_blank" rel="noopener">source</a>)` : ""}`);
+      return `<li><span class="o-text">${esc(o.text)}</span><span class="o-meta">${bits.join(" · ")}</span></li>`;
+    };
+    return `${heading}<ul class="outcomes">${os.map(li).join("")}</ul>`;
+  }
   function renderDrawer(id) {
     const n = byId.get(id);
     if (!n || (n.private && !ownerView)) return closeDrawer();
@@ -508,6 +525,7 @@
       ${n.type === "Person" && n.headline ? `<p class="summary">${esc(n.headline)}</p>` : ""}
       ${summary ? `<p class="summary">${esc(summary)}</p>` : ""}
       ${hls.length ? `<ul class="hl-list">${hls.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+      ${outcomesHtml(n, "<h3>Results</h3>")}
       ${n.url ? `<p><a href="${esc(n.url)}" target="_blank" rel="noopener">Open link</a></p>` : ""}
       ${matchesHtml(n)}
       ${triples.length ? `<h3>How it connects</h3><ul class="triples">${triples.map((t) => {
@@ -567,7 +585,7 @@
   searchInput.addEventListener("input", () => {
     const q = searchInput.value.trim().toLowerCase();
     if (!q) { results.hidden = true; return; }
-    const hits = shownNodes.filter((n) => [n.label, n.name, n.summary, ...(n.highlights || [])].join(" ").toLowerCase().includes(q)).slice(0, 8);
+    const hits = shownNodes.filter((n) => [n.label, n.name, n.summary, ...(n.highlights || []), ...(window.GRCORE.outcomesOf?.(n) || []).map((o) => o.text)].join(" ").toLowerCase().includes(q)).slice(0, 8);
     results.innerHTML = hits.length
       ? hits.map((n) => `<li><button type="button" data-id="${esc(n.id)}" style="--c:${colorOf(n)}"><span class="dot"></span>${esc(n.label || n.name)}</button></li>`).join("")
       : `<li class="muted" style="padding:7px 8px">No match. Try a skill like “SPARQL”.</li>`;
@@ -593,6 +611,7 @@
         ${sub ? `<p class="meta">${esc(sub)}</p>` : ""}
         ${summary ? `<p>${esc(summary)}</p>` : ""}
         ${hls.length ? `<ul>${hls.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+        ${outcomesHtml(n, '<p class="o-head">Results</p>')}
         ${(n.skills || []).length ? `<div class="links">${n.skills.map((s) => chip(s)).join("")}</div>` : ""}
       </div>`;
     };

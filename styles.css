@@ -186,6 +186,15 @@ a { color: var(--c-role); }
 .drawer .summary { font: 400 17px/1.5 var(--serif); margin: 0 0 14px; color: var(--ink-2); }
 .drawer ul.hl-list { margin: 0 0 18px; padding-left: 18px; font: 400 16px/1.5 var(--serif); }
 .drawer ul.hl-list li { margin-bottom: 6px; }
+/* results of the work (Weft Outcomes) */
+ul.outcomes { list-style: none; margin: 0 0 18px; padding: 0; }
+ul.outcomes li { margin-bottom: 10px; padding-left: 12px; border-left: 2px solid var(--c, var(--accent, currentColor)); }
+ul.outcomes .o-text { display: block; font: 400 16px/1.45 var(--serif); }
+ul.outcomes .o-meta { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+ul.outcomes .o-part { font-weight: 600; color: inherit; }
+.o-status { display: inline-block; font-size: 12px; border: 1px solid var(--muted); border-radius: 999px; padding: 0 7px; cursor: help; }
+.o-status.claimed { border-style: dashed; }
+.o-head { font-weight: 600; margin: 10px 0 6px; }
 .drawer h3 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 20px 0 8px; }
 
 /* triples: the reading grammar of the graph */
