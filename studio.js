@@ -1241,7 +1241,8 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
 
     // results of the work: a part the candidate contributed to or supported must not read as led,
     // and a reported confirmation must not read as verified
-    const C = window.GRCORE, LEAD_RE = /\b(?:led|leading|drove|driving|spearheaded|headed|owned|single-handedly)\b/i;
+    // English, and German where it isn't ambiguous ("leitete … weiter" forwards, "führte … durch" carries out)
+    const C = window.GRCORE, LEAD_RE = /\b(?:led|leading|drove|driving|spearheaded|headed|owned|single-handedly|federführend|verantwortete|im Alleingang|leitete(?![^.;]*\bweiter))\b/i;
     const figures = (t) => (String(t).match(/\d+(?:[.,]\d+)?/g) || []).map(norm).filter((x) => !/^(19|20)\d\d$/.test(x));
     // the outcome a sentence is about: every figure of it appears, and no other outcome matches more figures
     const aboutOutcome = (text, outs) => {
@@ -1249,7 +1250,11 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
       const most = Math.max(0, ...hits.map((x) => x.fs.length));
       return hits.filter((x) => x.fs.length === most);
     };
-    const inflated = (text, outs, where) => {
+    // a bullet can join two facts ("Owned the launch analytics; worked with … contributing to …"),
+    // so each clause is checked on its own
+    const clauses = (t) => String(t).split(/(?<=[.!?;])\s+|;\s*/).filter(Boolean);
+    const inflated = (text, outs, where) => clauses(text).forEach((clause) => inflatedClause(clause, outs, where));
+    const inflatedClause = (text, outs, where) => {
       const verb = (String(text).match(LEAD_RE) || [])[0];
       if (!verb) return;
       aboutOutcome(text, outs).filter(({ o }) => o.part !== "led").forEach(({ n, o }) =>
@@ -1260,9 +1265,10 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
       (x.bullets || []).forEach((b) => inflated(b, outs));
     });
     const allOuts = allNodes.flatMap((n) => (C.outcomesOf ? C.outcomesOf(n) : []).map((o) => ({ n, o })));
-    (result.coverLetter?.paragraphs || []).forEach((p) => String(p).split(/(?<=[.!?])\s+/).forEach((sentence) => inflated(sentence, allOuts, "Cover letter")));
-    const verified = texts.filter((t) => /\b(?:confirmed|verified|endorsed|validated|approved|certified)\s+by\b/i.test(String(t)));
-    if (verified.length) warnings.push(`The CV or letter says something was confirmed or verified by someone ("${String(verified[0]).match(/\b\w+\s+by\b[^.,;]*/i)[0]}"). Confirmations in your graph are your own report; say what you did instead.`);
+    (result.coverLetter?.paragraphs || []).forEach((p) => inflated(p, allOuts, "Cover letter"));
+    const VERIFIED_RE = /\b(?:(?:confirmed|verified|endorsed|validated|approved|certified)\s+by|(?:bestätigt|verifiziert|validiert)\s+(?:von|durch))\b[^.,;]*/i;
+    const verified = texts.filter((t) => VERIFIED_RE.test(String(t)));
+    if (verified.length) warnings.push(`The CV or letter says something was confirmed or verified by someone ("${String(verified[0]).match(VERIFIED_RE)[0]}"). Confirmations in your graph are your own report; say what you did instead.`);
 
     // drafts used
     const used = new Set([...(cv.experience || []), ...(cv.projects || []), ...(cv.education || []), ...(cv.volunteering || [])].map((x) => x.id));
