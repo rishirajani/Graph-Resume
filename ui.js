@@ -57,9 +57,9 @@
     skills: "folded",             // folded (skill areas only) | shown (every skill)
     startHidden: [],              // legend groups off at first: "exp", "edu", "proj", "other"
     labelSize: "normal",          // small | normal | large
-    features: { search: true, textView: true, download: true, copyLink: true, counting: true, contactForm: true },
+    features: { search: true, textView: true, download: true, copyLink: true, counting: true, contactForm: true, briefCv: true },
     contactKey: "",               // Web3Forms access key: messages arrive by email. Empty = the form opens the visitor's email app
-    cv: { layout: "classic", accent: "", order: CV_SECTIONS.slice(), titles: {}, linkLabel: "Portfolio" }   // layout: classic | modern | compact; linkLabel: the tailored link's text in the contact line
+    cv: { layout: "classic", accent: "", order: CV_SECTIONS.slice(), titles: {}, linkLabel: "Portfolio" }   // layout: classic | modern | compact | sidebar; linkLabel: the tailored link's text in the contact line
   };
   const COLOR_VARS = { person: "--c-person", role: "--c-role", org: "--c-org", edu: "--c-edu", project: "--c-project", skill: "--c-skill", other: "--c-other", highlight: "--hl" };
   const LABEL_SCALE = { small: 0.88, normal: 1, large: 1.16 };
@@ -92,7 +92,7 @@
       labelSize: pick(u.labelSize, Object.keys(LABEL_SCALE), DEFAULTS.labelSize),
       features: f,
       contactKey: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(u.contactKey || "").trim()) ? String(u.contactKey).trim() : "",
-      cv: { layout: pick(u.cv?.layout, ["classic", "modern", "compact"], "classic"), accent: hex(u.cv?.accent), order, titles,
+      cv: { layout: pick(u.cv?.layout, ["classic", "modern", "compact", "sidebar"], "classic"), accent: hex(u.cv?.accent), order, titles,
             linkLabel: typeof u.cv?.linkLabel === "string" && u.cv.linkLabel.trim() ? u.cv.linkLabel.trim().slice(0, 30) : DEFAULTS.cv.linkLabel }
     };
   }

@@ -1028,6 +1028,7 @@ Hard rules
 3. When the job asks for something the graph does not support, record it as a "gap" in fit. Do not imply that experience in the CV. In the cover letter, write at most one sentence about gaps, framed as what the candidate wants to learn next; never claim the experience, never open a paragraph with a gap or an apology ("To be candid", "Although I have not"), and never compare the candidate's years of experience with the job's.
 4. Refer to roles, projects, education, skills and languages by their exact node "id". The app fills in titles, organisations and dates from the graph, so do not repeat them in bullets.
 5. Bullets start with a strong past-tense verb (present tense for current work), are concrete, at most 28 words. ${limits}
+5b. Name the tools: when a bullet describes work done with a language, tool, database or platform, name it in that bullet (e.g. "Built … in Python and SQL", "… on Apache Superset"), preferring the ones this job asks for, so a recruiter scanning for keywords sees where each was used. Take tool names only from that node's own "skills" (match the ids to the Skill nodes' labels) or its highlights; never name a tool the node doesn't list.
 6. Choose projects by relevance to this job. The app lists projects, education, awards and certifications newest first, and experience newest first and combines a role with the role it was promoted from (promotedFrom), so list experience in any order and do not write a bullet that only states a promotion. Leave out nodes that do not help this application, with one exception: always include current roles (no end date), even unrelated ones, with at least one short bullet, so the timeline has no apparent gap. "Volunteer" nodes never go in experience; list each current one in "volunteering" with one or two short bullets (the candidate removes the section per CV when it doesn't help), and a finished one only when it helps this application. Likewise include a "Break" node in experience (using its id, with its summary condensed into one bullet) whenever omitting it would leave an unexplained gap of six months or more between the roles you list.
 7. Keep the graph's limiting words when you rephrase a fact: "proof of concept", "prototype", "pilot", "co-defined", "together with", "supported", "part-time", "coursework" and the like stay attached to that fact in the CV and the letter. Never turn a proof of concept into a production system or a shared result into a solo one.
 7b. Some nodes list "outcomes": results the work led to. "candidatePart" is how much of that result the candidate carried. "led" may be written as led or drove; "contributed" only as contributed to, helped or worked with others on, never as led, drove, spearheaded, headed or owned; "supported" only as supported. Unless the candidate led it, a result belongs to the team or organisation: write what the candidate did and what it contributed to, never that the candidate alone achieved it. "status" says who backs a result: "stated" means only the candidate says so, and "(claimed)" means the candidate reports that someone confirmed it, which nobody has verified. Never write that a result was confirmed, verified, endorsed or approved by anyone. Outcomes restate facts that are also in highlights; use each figure once.
@@ -1269,6 +1270,24 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
     const VERIFIED_RE = /\b(?:(?:confirmed|verified|endorsed|validated|approved|certified)\s+by|(?:bestätigt|verifiziert|validiert)\s+(?:von|durch))\b[^.,;]*/i;
     const verified = texts.filter((t) => VERIFIED_RE.test(String(t)));
     if (verified.length) warnings.push(`The CV or letter says something was confirmed or verified by someone ("${String(verified[0]).match(VERIFIED_RE)[0]}"). Confirmations in your graph are your own report; say what you did instead.`);
+
+    // tools named in a bullet must be that role's or project's own: a skill linked to it, or named in its highlights
+    const toolNames = (k) => {
+      const inner = (k.label.match(/\(([^)]+)\)/) || [])[1];
+      if (inner) return [inner.trim()];
+      const words = k.label.trim().split(/\s+/);
+      // tool-like names only ("Python", "Apache Superset", "SQL Server"), not phrases such as "Funnel analytics"
+      return words.length <= 3 && (words.length === 1 || words.every((w) => /^[A-Z0-9]/.test(w) || /[A-Z]/.test(w.slice(1)))) ? [k.label.trim()] : [];
+    };
+    const TOOLS = allNodes.filter((k) => k.type === "Skill").flatMap((k) => toolNames(k).filter((t) => t.length >= 2).map((t) => ({ k, t,
+      re: new RegExp(`(^|[^A-Za-z0-9+#])${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^A-Za-z0-9+#])`, t.length <= 3 ? "" : "i") })));
+    [...(cv.experience || []), ...(cv.projects || [])].forEach((x) => {
+      const n = byId.get(x.id); if (!n) return;
+      const own = new Set(n.skills || []), source = [n.summary, n.description, ...(G.clean(n.highlights) || [])].filter(Boolean).join(" ");
+      const stray = new Set();
+      (x.bullets || []).forEach((b) => TOOLS.forEach(({ k, t, re }) => { if (re.test(b) && !own.has(k.id) && !re.test(source)) stray.add(t); }));
+      if (stray.size) warnings.push(`${n.label}: the CV names ${[...stray].join(", ")}, which your graph doesn't link to this ${n.type === "Project" ? "project" : "role"}. Remove ${stray.size === 1 ? "it" : "them"}, or add the skill to it in your graph if you did use ${stray.size === 1 ? "it" : "them"} there.`);
+    });
 
     // drafts used
     const used = new Set([...(cv.experience || []), ...(cv.projects || []), ...(cv.education || []), ...(cv.volunteering || [])].map((x) => x.id));
@@ -1518,9 +1537,11 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
 
   // CV and letter style from the site settings (ui.js): layout, accent, section order, titles
   const CVUI = () => (window.GRUI ? window.GRUI.ui.cv : { layout: "classic", accent: "", order: ["profile", "experience", "projects", "education", "skills", "awards", "certifications", "volunteering", "languages"], titles: {} });
-  const CV_ACCENT = { classic: "#1D2A40", modern: "#2C46C7", compact: "#1D2A40" };
+  const CV_ACCENT = { classic: "#1D2A40", modern: "#2C46C7", compact: "#1D2A40", sidebar: "#1D2A40" };
+  // in the sidebar layout these sections sit in the side column; everything else in the main one
+  const SIDE_SECTIONS = ["skills", "education", "languages", "certifications"];
   function styleCv(el, cvui = CVUI()) {
-    el.classList.remove("cv-classic", "cv-modern", "cv-compact");
+    el.classList.remove("cv-classic", "cv-modern", "cv-compact", "cv-sidebar");
     el.classList.add("cv-" + cvui.layout);
     el.style.setProperty("--cv-accent", cvui.accent || CV_ACCENT[cvui.layout]);
   }
@@ -1529,7 +1550,10 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
   // (210 mm wide, print margins), so the window's width can't skew them.
   const SHEET_GAP = 18; // px of grey between sheets on screen
   const BLOCKS = "h1, h2, .p-item, .p-skills > p, .p-summary, .p-graph, .l-head, .l-meta, p, ul > li";
-  const pageMargin = (el) => (el.classList.contains("cv-compact") ? 11 : 15);
+  const pageMargin = (el) => (el.classList.contains("cv-compact") ? 11 : el.classList.contains("cv-sidebar") ? 13 : 15);
+  // the blocks a page can break before: the side column sits on the first page, so breaks are only
+  // ever measured and placed in the main column
+  const flowBlocks = (el) => [...el.querySelectorAll(BLOCKS)].filter((n) => !n.closest(".cv-side"));
   const PRINT_SLACK_MM = 6;
   // a copy of the page without the on-screen sheet spacing, for exports and measuring
   function cleanCopy(paper) {
@@ -1543,7 +1567,7 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
   function printCopy(paper) {
     const c = cleanCopy(paper);
     if (!paper.textContent.trim()) return c;
-    const blocks = [...c.querySelectorAll(BLOCKS)];
+    const blocks = flowBlocks(c);
     pageCuts(paper).forEach((cut) => { const b = cut.at >= 0 ? blocks[cut.at] : null; if (b) b.style.breakBefore = "page"; });
     return c;
   }
@@ -1551,7 +1575,7 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
     const probe = document.createElement("div");
     probe.style.cssText = "position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none";
     const el = cleanCopy(paper); el.removeAttribute("id");
-    const side = el.classList.contains("cv-compact") ? 14 : 17;
+    const side = el.classList.contains("cv-compact") || el.classList.contains("cv-sidebar") ? 14 : 17;
     el.style.cssText += `;width:210mm !important;min-height:0 !important;padding:0 ${side}mm !important;margin:0 !important;box-sizing:border-box !important`;
     probe.appendChild(el); document.body.appendChild(probe);
     const pr = el.getBoundingClientRect(), mm = pr.width / 210;
@@ -1559,10 +1583,10 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
     // paper (fonts, zoom, operating system), and the printed copy breaks exactly where the screen does
     const perPage = (297 - 2 * pageMargin(el) - PRINT_SLACK_MM) * mm;
     const y = (n) => n.getBoundingClientRect().top - pr.top, yb = (n) => n.getBoundingClientRect().bottom - pr.top;
-    const blocks = [...el.querySelectorAll(BLOCKS)];
+    const blocks = flowBlocks(el);
     // blocks printed whole (styles.css keeps them together): entries, skill lines, summaries, letter heads
     const WHOLE = ".p-item, .p-skills > p, .p-summary, .p-graph, .l-head, .l-meta";
-    const keep = [...el.querySelectorAll(WHOLE + ", h2")];
+    const keep = [...el.querySelectorAll(WHOLE + ", h2")].filter((n) => !n.closest(".cv-side"));
     // what a heading must stay with: the first block of its section
     const firstAfter = (h) => { let n = h.nextElementSibling; while (n && !n.matches(WHOLE) && n.firstElementChild) n = n.firstElementChild; return n; };
     const last = blocks.reduce((m, n) => Math.max(m, yb(n)), 0);
@@ -1614,7 +1638,7 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
     const rect = paper.getBoundingClientRect(), mm = rect.width / 210;
     // on a narrow screen the page isn't drawn at A4 width, so sheets wouldn't be true to size: mark the breaks with a line instead
     const trueSize = visible && pages > 0 && Math.abs(rect.width - 210 * 96 / 25.4) < 4;
-    const blocks = visible ? [...paper.querySelectorAll(BLOCKS)] : [];
+    const blocks = visible ? flowBlocks(paper) : [];
     const starts = new Set(trueSize ? cuts.filter((c) => c.at >= 0).map((c) => blocks[c.at]).filter(Boolean) : []);
     paper.querySelectorAll(".pg-start").forEach((e) => { if (!starts.has(e)) { e.classList.remove("pg-start"); e.style.removeProperty("margin-top"); } });
     if (paper.classList.contains("sheets") !== trueSize) paper.classList.toggle("sheets", trueSize);
@@ -1726,10 +1750,12 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
     const paper = $("#cv-paper"), { order, hidden } = cvSections();
     const groups = new Map(order.map((k) => [k, sectionNodes(paper, k)]).filter(([, v]) => v));
     groups.forEach((nodes) => nodes.forEach((n) => n.remove()));
+    // a sidebar CV keeps each section in its own column
+    const home = (k) => (paper.querySelector(".cv-cols") ? paper.querySelector(SIDE_SECTIONS.includes(k) ? ".cv-side" : ".cv-main") : null) || paper;
     order.forEach((k) => {
       const nodes = groups.get(k); if (!nodes) return;
       if (hidden.includes(k)) sectionStash.set(k, nodes);
-      else { sectionStash.delete(k); nodes.forEach((n) => paper.appendChild(n)); }
+      else { sectionStash.delete(k); const box = home(k); nodes.forEach((n) => box.appendChild(n)); }
     });
     refreshGraph();
     markPages(paper);
@@ -2026,11 +2052,17 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
       languages: () => sec(T.languages, langs ? `<p class="p-summary">${langs}</p>` : ""),
       graph: () => sec(T.graph, cvGraphHtml(result))
     };
+    const shown = cvui.order.filter((k) => !(cvui.hidden || ["graph"]).includes(k));
+    const html = (k) => (SECTIONS[k] ? SECTIONS[k]().replace("<h2>", `<h2 data-sec="${k}">`) : "");
+    // sidebar: experience and projects in the wide column, skills, education and languages beside them
+    const body = cvui.layout === "sidebar"
+      ? `<div class="cv-cols"><div class="cv-main">${shown.filter((k) => !SIDE_SECTIONS.includes(k)).map(html).join("\n")}</div><aside class="cv-side">${shown.filter((k) => SIDE_SECTIONS.includes(k)).map(html).join("\n")}</aside></div>`
+      : shown.map(html).join("\n");
     return `
       <h1>${esc(me.name)}</h1>
       <p class="p-headline">${esc(cv.headline || me.headline || "")}</p>
       <p class="p-contact">${contactLine()}</p>
-      ${cvui.order.filter((k) => !(cvui.hidden || ["graph"]).includes(k)).map((k) => (SECTIONS[k] ? SECTIONS[k]().replace("<h2>", `<h2 data-sec="${k}">`) : "")).join("\n")}`;
+      ${body}`;
   }
 
   function renderLetter(result, input) {
@@ -2179,8 +2211,8 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
     return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
 ${fontLink()}
 <style>${cssText}\n:root{--sans:${css("--sans")};--serif:${css("--serif")}}\n*{box-sizing:border-box}body{margin:0;background:#fff}.paper{margin:0 auto}
-@page{size:A4;margin:15mm 0}@page compact{size:A4;margin:11mm 0}
-@media print{.paper{width:auto;min-height:0;margin:0;padding-top:0!important;padding-bottom:0!important}.paper.cv-compact{page:compact}.print-hint{display:none}}
+@page{size:A4;margin:15mm 0}@page compact{size:A4;margin:11mm 0}@page sidebar{size:A4;margin:13mm 0}
+@media print{.paper{width:auto;min-height:0;margin:0;padding-top:0!important;padding-bottom:0!important}.paper.cv-compact{page:compact}.paper.cv-sidebar{page:sidebar}.print-hint{display:none}}
 .print-hint{font:14px/1.45 system-ui,sans-serif;background:#FFF6D6;border-bottom:1px solid #E8D48A;padding:10px 16px;text-align:center}
 @media screen{body{background:#DCE1E7}.paper{margin:20px auto;box-shadow:0 1px 4px rgba(0,0,0,.15)}}</style></head>
 <body><div class="print-hint">This is a print-ready page, not the PDF yet. Press <b>Ctrl+P</b> (<b>⌘P</b> on a Mac), choose <b>Save as PDF</b> and paper size <b>A4</b>, with margins left at default.</div>${printCopy(root).outerHTML}<script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`;

@@ -1,8 +1,10 @@
 {
-  "version": "1.12.0",
-  "date": "2026-12-06",
+  "version": "1.13.0",
+  "date": "2026-12-11",
   "notes": [
-    "Results of your work: a role or project can list outcomes (what happened, whether you led, contributed to or supported it, and who confirms it). They appear under Results on the site, go into the RDF as Weft Outcomes (https://w3id.org/weft/outcomes), and the studio keeps your part honest: it warns when a CV says \"led\" for a result you contributed to, or says a result was confirmed by someone. Optional: resume.js files without outcomes work as before."
+    "Short CV for recruiters: the published site offers Short CV (a one-to-two-page summary, cv.html) and CV (PDF) next to the graph, built from new optional brief fields in resume.js (see README). Copies need the new file tools/brief.mjs and the updated tools/publish.mjs; without brief fields they show the three latest roles with two highlights each. Switch it off under Customize → Features.",
+    "New CV layout, Sidebar: experience and projects in the main column, with skills, education, languages and certifications in a side column (Customize → CV and letter). Word exports keep one column.",
+    "The studio names tools in CV bullets (\"Built … in Python and SQL\"), only from the skills that role or project lists, and warns when a bullet names a tool the item doesn't list."
   ],
   "files": [
     "index.html",

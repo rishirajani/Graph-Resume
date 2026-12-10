@@ -11,7 +11,12 @@ window.RESUME = {
     "allowPublicGraphExport": true,
     "baseIri": "https://rishirajani.github.io/Graph-Resume/",
     "goatcounter": "rishirajani",
-    "ownerPassphraseSha256": ""
+    "ownerPassphraseSha256": "",
+    "brief": {
+      "html": "cv.html",
+      "pdf": "cv.pdf",
+      "pdfName": "Rishi-Rajani-CV.pdf"
+    }
   },
   "person": {
     "id": "me",
@@ -30,7 +35,81 @@ window.RESUME = {
         "url": "https://github.com/rishirajani"
       }
     ],
-    "summary": "Data and knowledge engineer with approximately three years of experience in fintech and enterprise data, connecting business meaning with reliable data systems. Experienced in defining and documenting shared business metrics, standardizing data models, reconciling heterogeneous sources, and establishing data-quality practices and reporting adopted across business functions. Currently completing an M.Sc. in Computer Science at Universität Stuttgart, specializing in ontology engineering, knowledge graphs, description logics, and machine learning."
+    "summary": "Data and knowledge engineer with approximately three years of experience in fintech and enterprise data, connecting business meaning with reliable data systems. Experienced in defining and documenting shared business metrics, standardizing data models, reconciling heterogeneous sources, and establishing data-quality practices and reporting adopted across business functions. Currently completing an M.Sc. in Computer Science at Universität Stuttgart, specializing in ontology engineering, knowledge graphs, description logics, and machine learning.",
+    "brief": {
+      "headline": "Data Engineer · Python, SQL, BI, knowledge graphs",
+      "summary": "Data engineer with about three years in fintech and enterprise data: Python and SQL pipelines, BI dashboards and alerting used daily by business teams, and shared metric definitions with data-quality checks. Completing an M.Sc. in Computer Science at Universität Stuttgart, focused on knowledge graphs.",
+      "skills": [
+        {
+          "group": "Languages",
+          "ids": [
+            "s-python",
+            "s-sql",
+            "s-java",
+            "s-ts"
+          ]
+        },
+        {
+          "group": "Pipelines",
+          "ids": [
+            "s-etl",
+            "s-dbt",
+            "s-dlt",
+            "s-pandas",
+            "s-sqlalchemy",
+            "s-cron",
+            "s-rest"
+          ]
+        },
+        {
+          "group": "Databases",
+          "ids": [
+            "s-postgres",
+            "s-mssql",
+            "s-redshift",
+            "s-athena",
+            "s-duckdb",
+            "s-sap"
+          ]
+        },
+        {
+          "group": "BI & monitoring",
+          "ids": [
+            "s-superset",
+            "s-clevertap",
+            "s-alerting"
+          ]
+        },
+        {
+          "group": "Engineering",
+          "ids": [
+            "s-docker",
+            "s-git",
+            "s-cicd"
+          ]
+        },
+        {
+          "group": "Data quality",
+          "ids": [
+            "s-kpi",
+            "s-s2t",
+            "s-reconcile",
+            "s-dq",
+            "s-privacy"
+          ]
+        },
+        {
+          "group": "Knowledge graphs",
+          "ids": [
+            "s-rdf",
+            "s-owl",
+            "s-sparql",
+            "s-shacl",
+            "s-neo4j"
+          ]
+        }
+      ]
+    }
   },
   "nodes": [
     {
@@ -43,6 +122,13 @@ window.RESUME = {
     {
       "id": "r-nobel",
       "type": "Role",
+      "brief": [
+        "Built a data integration and reporting proof of concept over SAP HANA and APIs: Python extraction and transformation, PostgreSQL storage and Apache Superset dashboards in Docker for sales leaders, the CFO and CMO.",
+        "Automated recurring extraction and reporting, cutting manual reporting time by about 40%.",
+        "Automated daily incremental ingestion of sales orders from an API into Microsoft SQL Server with Python and SQLAlchemy: retries, saved fetch state and an audit log, run in Docker with cron.",
+        "Standardized source-to-target mappings, corrected duplicate API records and reconciled delayed sales figures with the sales team's manual reports.",
+        "Built an Amazon price tracker on the Selling Partner API, recording competitor prices daily within the API's rate limits."
+      ],
       "label": "Data Engineering Consultant",
       "short": "Data Engineering\nConsultant",
       "org": "o-nobel",
@@ -103,6 +189,16 @@ window.RESUME = {
     {
       "id": "r-flexmoney",
       "type": "Role",
+      "briefNote": "Data and analytics engineering for a fintech lending network; received the company's \"Iron Man\" award for new automated insights workflows.",
+      "brief": [
+        "Built Python ELT pipelines joining Google and Meta ad data with website engagement and transactions through UTM parameters and session IDs.",
+        "Built 20+ Apache Superset dashboards and 20+ automated alert and reporting jobs used by merchant, lender and engineering teams; raised the load success rate of data-heavy dashboards above 90%.",
+        "Owned launch-critical analytics for a new lending approval journey: multi-stage conversion funnels, SQL models and the dashboards needed for go-live.",
+        "Built a real-time tracker for lender API downtime and, with Engineering, routed Superset alerts into OpsGenie for on-call engineers.",
+        "Co-defined and documented transaction metrics with merchant, lender and product stakeholders, and implemented them in SQL reporting.",
+        "Investigated suspicious transactions on inactive storefronts, screened merchant URLs programmatically and coordinated the removal of over 100 defunct merchants.",
+        "Analysis for product and lending partners contributed to a reported 14–16% fall in funnel drop-offs and 100–150 basis points higher repeat-transaction rates."
+      ],
       "label": "Executive – Marketing Analytics (data & analytics engineering)",
       "short": "Executive,\nMarketing Analytics",
       "org": "o-flexmoney",
@@ -345,6 +441,9 @@ window.RESUME = {
     {
       "id": "r-oracle",
       "type": "Role",
+      "brief": [
+        "Developed Java REST web services for model uploads in OFSAA and worked on a data-quality framework."
+      ],
       "label": "Project Intern",
       "org": "o-oracle",
       "start": "2017-12",
@@ -403,6 +502,7 @@ window.RESUME = {
     {
       "id": "e-msc",
       "type": "Education",
+      "briefNote": "Thesis on concept learning in knowledge graphs",
       "label": "Master's, Computer Science",
       "short": "M.Sc. Computer Science",
       "school": "sch-stuttgart",
@@ -444,6 +544,7 @@ window.RESUME = {
     {
       "id": "e-rubika",
       "type": "Education",
+      "brief": false,
       "label": "Certificate, Game Testing in Quality Control",
       "short": "Game Testing (QC)\nCertificate",
       "school": "sch-rubika",
@@ -513,6 +614,7 @@ window.RESUME = {
     {
       "id": "p-weft",
       "type": "Project",
+      "brief": "Designed and published an open ontology for career data, with permanent w3id.org identifiers and SHACL validation in a GitHub Actions pipeline.",
       "label": "Weft: designed and published an open ontology for evidence-backed career graphs",
       "short": "Weft ontology",
       "start": "2026-10",
@@ -557,6 +659,7 @@ window.RESUME = {
     {
       "id": "p-jobmarket",
       "type": "Project",
+      "brief": "In progress: loads job ads from two public APIs into DuckDB with dlt; dbt staging models with generic, relationship and singular tests.",
       "label": "Job-market pipeline: dlt and dbt pipeline over job ads",
       "short": "Job-market\npipeline",
       "start": "2026-11",
@@ -580,6 +683,7 @@ window.RESUME = {
     {
       "id": "p-loom",
       "type": "Project",
+      "brief": "Open-source CSV-to-RDF mapping tool in TypeScript and React, with 41 regression tests in CI.",
       "label": "Loom: open-source CSV-to-RDF ontology mapping tool",
       "short": "Loom",
       "start": "2026-06",
@@ -605,6 +709,7 @@ window.RESUME = {
     {
       "id": "p-heat",
       "type": "Project",
+      "brief": "Two-person team: Python pipeline building an RDF/OWL graph of 5,801 buildings (about 222,000 triples), queried with SPARQL; its ranking agreed with Landsat surface temperature (Spearman ρ = 0.61).",
       "label": "Urban Heat Risk Knowledge Graph",
       "short": "Urban Heat Risk KG",
       "start": "2026-05",

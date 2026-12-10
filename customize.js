@@ -148,13 +148,14 @@
         ${feat("copyLink", "Copy link button")}
         ${feat("counting", "Visit counting", hasCounter ? "Uses your GoatCounter code." : "Needs a GoatCounter code in resume.js; none is set.")}
         ${feat("contactForm", "Contact form", "A message form under your contact details, behind the Get in touch button.")}
+        ${feat("briefCv", "Short CV for recruiters", "Short CV and CV (PDF) buttons: a one-to-two-page summary made from the brief fields in resume.js each time the site is published.")}
         ${draft.features.contactForm ? field("Web3Forms access key", `<input type="text" id="cz-contact-key" value="${esc(draft.contactKey)}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" spellcheck="false" autocomplete="off">`,
           `With a key, messages reach your inbox without the visitor leaving the page. Get one free at <a href="https://web3forms.com" target="_blank" rel="noopener">web3forms.com</a> by entering your email; it's safe to publish. Without one, the form opens the visitor's email app.`) : ""}
       </details>
       <details class="cz-group"><summary>CV and letter</summary>
-        ${field("Layout", radios("cvLayout", [["classic", "Classic"], ["modern", "Modern"], ["compact", "Compact"]], draft.cv.layout),
-          "Classic: ruled section headings. Modern: name and headings in your accent colour. Compact: tighter, fits more on one page.")}
-        ${field("Accent colour", `<div class="cz-colors"><label><input type="color" id="cz-accent" value="${esc(draft.cv.accent || { classic: "#1D2A40", modern: "#2C46C7", compact: "#1D2A40" }[draft.cv.layout])}">Headings${draft.cv.accent ? " *" : ""}</label></div>
+        ${field("Layout", radios("cvLayout", [["classic", "Classic"], ["modern", "Modern"], ["compact", "Compact"], ["sidebar", "Sidebar"]], draft.cv.layout),
+          "Classic: ruled section headings. Modern: name and headings in your accent colour. Compact: tighter, fits more on one page. Sidebar: experience and projects in the main column, with skills, education and languages in a side column, so a recruiter finds keywords at a glance (Word files keep one column).")}
+        ${field("Accent colour", `<div class="cz-colors"><label><input type="color" id="cz-accent" value="${esc(draft.cv.accent || { classic: "#1D2A40", modern: "#2C46C7", compact: "#1D2A40", sidebar: "#1D2A40" }[draft.cv.layout])}">Headings${draft.cv.accent ? " *" : ""}</label></div>
           <p style="margin:8px 0 0"><button type="button" class="btn ghost small" id="cz-accent-reset" ${draft.cv.accent ? "" : "disabled"}>Use the layout's colour</button></p>`)}
         ${field("Tailored link in the contact line", `<input type="text" id="cz-link-label" maxlength="30" value="${esc(draft.cv.linkLabel)}" placeholder="Portfolio">`,
           "The clickable text that stands for a tailored link on a CV, next to your email and LinkedIn.")}

@@ -7,7 +7,7 @@
 <meta name="description" content="Rishi Rajani's resume as an explorable knowledge graph: experience, education, projects and skills, and how they connect.">
 <meta property="og:title" content="Rishi Rajani · Resume graph">
 <meta property="og:description" content="An explorable knowledge graph of experience, education, projects and skills.">
-<link rel="stylesheet" href="styles.css?v=e7f3418504">
+<link rel="stylesheet" href="styles.css?v=8294a64166">
 <link rel="alternate" type="text/turtle" href="resume.ttl" title="This resume as RDF (Turtle)">
 <link rel="alternate" type="application/ld+json" href="resume.jsonld" title="This resume as JSON-LD">
 </head>
@@ -22,6 +22,7 @@
     <p id="owner-bar" class="owner-bar" hidden></p>
     <h1 id="name"></h1>
     <p id="headline" class="headline"></p>
+    <p class="brief-inline" id="brief-inline" hidden><a href="cv.html">Short CV</a> · <a href="cv.pdf" id="brief-inline-pdf" hidden>PDF</a></p>
     <div class="legend" id="legend" role="group" aria-label="Show or hide kinds of nodes"></div>
     <label class="search">
       <span class="visually-hidden">Find a node</span>
@@ -37,6 +38,8 @@
       <button role="tab" aria-selected="false" data-view="read">Read as text</button>
     </div>
     <button class="btn ghost" id="share-btn">Copy link</button>
+    <a class="btn ghost wide-only" id="brief-btn" href="cv.html" hidden>Short CV</a>
+    <a class="btn ghost wide-only" id="brief-pdf-btn" href="cv.pdf" hidden>CV (PDF)</a>
     <button class="btn ghost wide-only" id="export-graph-btn" hidden>Download graph</button>
     <button class="btn cta" id="contact-btn" hidden>Contact</button>
     <button class="btn ink" id="studio-btn" hidden>Open studio</button>
@@ -364,10 +367,10 @@
 
 <script src="resume.js"></script>
 <script src="owner.js?v=7d9c00eada"></script>
-<script src="ui.js?v=5183c4b93d"></script>
-<script src="core.js?v=908dcd5afc"></script>
+<script src="ui.js?v=e74a6967a6"></script>
+<script src="core.js?v=f5c5b8dacf"></script>
 <script src="lib/cytoscape.min.js?v=081591ab73"></script>
-<script>window.GR_V = {"ui.js":"5183c4b93d","core.js":"908dcd5afc","owner.js":"7d9c00eada","loader.js":"644fe75471","app.js":"e3964e1cbc","studio.js":"56ab100fce","customize.js":"811bbe131a","styles.css":"e7f3418504","lib/cytoscape.min.js":"081591ab73","lib/docx.js":"e018e1d427","lib/qrcode.js":"18ae399f81"};</script>
+<script>window.GR_V = {"ui.js":"e74a6967a6","core.js":"f5c5b8dacf","owner.js":"7d9c00eada","loader.js":"644fe75471","app.js":"4bcd8efffd","studio.js":"7d522c6b73","customize.js":"4ca7d90498","styles.css":"8294a64166","lib/cytoscape.min.js":"081591ab73","lib/docx.js":"e018e1d427","lib/qrcode.js":"18ae399f81"};</script>
 <script src="loader.js?v=644fe75471"></script>
 </body>
 </html>

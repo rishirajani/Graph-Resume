@@ -154,6 +154,9 @@ a { color: var(--c-role); }
 }
 .toolbar.static { position: sticky; top: 0; right: auto; padding: 18px 24px; justify-content: flex-end; background: linear-gradient(var(--paper) 70%, transparent); }
 
+/* the short CV link under the headline: phones only (wider screens have it in the toolbar) */
+.brief-inline { display: none; margin: 6px 0 0; font-size: 14px; }
+.brief-inline a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .hint { position: absolute; left: 28px; bottom: 18px; margin: 0; font-size: 13px; color: var(--muted); z-index: 4; }
 .hint .privacy-link { color: var(--muted); margin-left: 8px; }
 
@@ -401,6 +404,26 @@ a.btn { text-decoration: none; color: var(--ink); display: inline-flex; align-it
 .paper.cv-compact .p-item { margin-bottom: 4.5pt; }
 .paper.cv-compact li { margin-bottom: .5pt; }
 .paper.letter.cv-modern .l-head h1 { color: var(--cv-accent); }
+/* sidebar: experience and projects in the wide column; skills, education and languages in a side column
+   on the first page, so a reader finds keywords at a glance */
+.paper.cv-sidebar { font-size: 9.8pt; line-height: 1.38; padding: 13mm 14mm; }
+.paper.cv-sidebar h1 { font-size: 20pt; color: var(--cv-accent); }
+.paper.cv-sidebar .p-headline { font-size: 10.4pt; font-weight: 600; color: #444; }
+.paper.cv-sidebar .p-contact { padding-bottom: 6pt; border-bottom: 2px solid var(--cv-accent); margin-bottom: 9pt; }
+.paper.cv-sidebar h2 { border-bottom-color: #D5DAE1; text-transform: uppercase; letter-spacing: .08em; font-size: 8.4pt; margin: 11pt 0 4pt; }
+.paper.cv-sidebar .cv-cols { display: grid; grid-template-columns: 50mm minmax(0, 1fr); column-gap: 6mm; align-items: start; }
+.paper.cv-sidebar .cv-main { grid-column: 2; grid-row: 1; min-width: 0; }
+.paper.cv-sidebar .cv-side { grid-column: 1; grid-row: 1; font-size: 8.9pt; line-height: 1.36; padding: 2pt 7pt 7pt; border-radius: 3px;
+  background: color-mix(in srgb, var(--cv-accent) 6%, #fff); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.paper.cv-sidebar .cv-main > h2:first-child, .paper.cv-sidebar .cv-side > h2:first-child { margin-top: 4pt; }
+.paper.cv-sidebar .cv-side .p-row { display: block; }
+.paper.cv-sidebar .cv-side .p-dates { display: block; font-size: 8.5pt; }
+.paper.cv-sidebar .cv-side .p-sub { font-size: 8.6pt; }
+.paper.cv-sidebar .cv-side .p-item { margin-bottom: 5pt; }
+.paper.cv-sidebar .cv-side .p-skills p { margin-bottom: 4pt; }
+.paper.cv-sidebar .cv-side .p-skills b { display: block; color: var(--cv-accent); }
+.paper.cv-sidebar .p-item { margin-bottom: 6pt; }
+.paper.cv-sidebar li { margin-bottom: 1pt; }
 .paper.letter.cv-compact { font-size: 10.6pt; }
 
 /* ---------- toast / modal ---------- */
@@ -567,6 +590,7 @@ a.btn { text-decoration: none; color: var(--ink); display: inline-flex; align-it
   #view-graph { display: flex; flex-direction: column; }
   #view-graph > .toolbar { position: static; order: 0; padding: 10px 14px 0; justify-content: space-between; flex-wrap: nowrap; }
   #view-graph > .toolbar .wide-only { display: none; }
+  .brief-inline:not([hidden]) { display: block; }
   #view-graph > .toolbar .seg button { padding: 5px 10px; font-size: 13px; }
   #view-graph > .toolbar .btn { padding: 6px 12px; font-size: 13px; }
   #view-graph > .toolbar .btn.cta { padding: 7px 13px 7px 11px; font-size: 14px; gap: 5px; }
@@ -611,12 +635,14 @@ a.btn { text-decoration: none; color: var(--ink); display: inline-flex; align-it
 @media print {
   @page { size: A4; margin: 15mm 0; }
   @page compact { size: A4; margin: 11mm 0; }
+  @page sidebar { size: A4; margin: 13mm 0; }
   .page-guide { display: none; }
   body { background: #fff; }
   body > *:not(#print-root) { display: none !important; }
   #print-root { display: block !important; }
   #print-root .paper { width: auto; min-height: 0; margin: 0; box-shadow: none; padding: 0 17mm !important; }
   #print-root .paper.cv-compact { padding: 0 14mm !important; page: compact; }
+  #print-root .paper.cv-sidebar { padding: 0 14mm !important; page: sidebar; }
 }
 
 /* Contact dialog */

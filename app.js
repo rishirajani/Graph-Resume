@@ -948,6 +948,20 @@
   renderLegend();
   const canDownload = R.site?.allowPublicGraphExport !== false && UI.features.download;
   if (canDownload) $("#export-graph-btn").hidden = false;
+  // the short recruiter CV: only on the published site, where publish.mjs made cv.html (and cv.pdf)
+  if (R.site?.brief?.html && UI.features.briefCv !== false) {
+    // in the toolbar on wide screens; on phones, a line under the headline (the toolbar is full there)
+    $("#brief-inline").hidden = false;
+    ["#brief-btn", "#brief-inline a:first-child"].forEach((sel) => {
+      const b = $(sel); b.href = R.site.brief.html; b.hidden = false;
+      b.addEventListener("click", () => gcCount("short-cv", "Opened short CV", true));
+    });
+    if (R.site.brief.pdf) ["#brief-pdf-btn", "#brief-inline-pdf"].forEach((sel) => {
+      const p = $(sel); p.href = R.site.brief.pdf; p.setAttribute("download", R.site.brief.pdfName || "CV.pdf"); p.hidden = false;
+      p.addEventListener("click", () => gcCount("download-cv-pdf", "Downloaded CV (PDF)", true));
+    });
+    if (!R.site.brief.pdf) $("#brief-inline").innerHTML = $("#brief-inline").innerHTML.replace(/ · .*$/, "");
+  }
   if (!UI.features.search) $(".intro .search").hidden = true;
   if (!UI.features.copyLink) $("#share-btn").hidden = true;
   if (!UI.features.textView) { $$('[data-view="read"]').forEach((b) => (b.hidden = true)); const skip = $(".skip"); if (skip) skip.hidden = true; }

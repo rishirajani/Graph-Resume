@@ -22,6 +22,7 @@ It's a static site: no server, no database, no build step. Hosting is free.
 | `core.js` | Shared by the site and the publishing script: edges, what visitors see, RDF export |
 | `app.js` | Graph explorer, text view, graph export |
 | `studio.js` | Owner studio: prompt, model calls, grounding check, exports |
+| `tools/brief.mjs` | The short recruiter CV (cv.html, cv.pdf), built when the site is published |
 | `lib/` | Bundled libraries (Cytoscape.js for the graph, docx for Word export), both MIT-licensed |
 
 
