@@ -766,7 +766,7 @@
           await enterStudio();
           $("#jd").value = `${j.title}\n${j.company}${j.place ? ", " + j.place : ""}\n\n${j.description || ""}`.trim();
           $("#company").value = j.company || "";
-          $("#why").value = ""; // a reason belongs to one job
+          $("#why").value = ""; $("#address").value = ""; // both belong to one job
           $("#jd").dispatchEvent(new Event("input", { bubbles: true }));
           $("#jd-form").scrollIntoView({ behavior: "smooth", block: "start" });
           if ((j.description || "").length < 400) toast("The posting's text is short; paste the full description from the job page if you have it.");
@@ -1047,11 +1047,11 @@ Hard rules
 8. Skills with "evidence": "coursework only" were learned in a degree, not used in work or projects. Include one only if the job asks for it, and then only in a skill group named for coursework (in ${lang}, e.g. "Coursework"), never in bullets or the profile as practical experience.
 8b. In English, use ${british ? "British spelling (organise, recognised, modelling, colour, centre)" : "American spelling (organize, recognized, analyze, modeling, color, center), as the graph does"} consistently in the CV and the letter.
 9. If the candidate's availability is given, state it once, in the cover letter's last paragraph, in your own words. Otherwise say nothing about start dates.
-10. The cover letter is 230 to 340 words in 4 or 5 paragraphs, specific to this company and role. Paragraph 1 is a short opening of one or two sentences (at most 50 words): what the candidate offers for the job's central need, said plainly as a summary of graph facts, with no claim or number the graph does not support. If the candidate gives a reason for wanting this job (their stated reason, or one in their note), it belongs in this opening, kept as close to their own words as the letter's language allows. Do not open with a description of the job, the team or the company. The middle paragraphs give the evidence, the strongest graph facts first. The last paragraph ends with one sentence offering to discuss a specific topic drawn from this job's strongest matches in fit (for example, how the candidate would approach one of the job's concrete tasks, in your own words), never a generic line about "this experience", "your team" or "the role". Make it specific through which facts you choose and how you connect them, not by echoing the job ad: never repeat more than four consecutive words of the job description (tool names and the job title excepted), and do not reuse its internal names and jargon (project names, acronyms, initiatives). Give reasons for wanting this job only if the candidate states them; never make one up from the job ad. No clichés such as "I am writing to express my interest". Do not include the address block, date or signature; the app adds them.
+10. The cover letter is ${input.address ? "220 to 310" : "230 to 340"} words in 4 or 5 paragraphs, specific to this company and role. Paragraph 1 is a short opening of one or two sentences (at most 50 words): what the candidate offers for the job's central need, said plainly as a summary of graph facts, with no claim or number the graph does not support. If the candidate gives a reason for wanting this job (their stated reason, or one in their note), it belongs in this opening, kept as close to their own words as the letter's language allows. Do not open with a description of the job, the team or the company. The middle paragraphs give the evidence, the strongest graph facts first. The last paragraph ends with one sentence offering to discuss a specific topic drawn from this job's strongest matches in fit (for example, how the candidate would approach one of the job's concrete tasks, in your own words), never a generic line about "this experience", "your team" or "the role". Make it specific through which facts you choose and how you connect them, not by echoing the job ad: never repeat more than four consecutive words of the job description (tool names and the job title excepted), and do not reuse its internal names and jargon (project names, acronyms, initiatives). Give reasons for wanting this job only if the candidate states them; never make one up from the job ad. No clichés such as "I am writing to express my interest". Do not include the address block, date or signature; the app adds them. In "job.address", copy the postal address the job description gives for applications or for the employer, exactly as written (team or brand if it differs from the company, street, postcode and city, one per line), or leave it empty; never guess or complete an address.
 11. Write everything in ${lang}. Return section titles in that language too.
 12. Respond with one JSON object only, no markdown, matching this shape:
 {
-  "job": { "title": "", "company": "", "languageCode": "en" },
+  "job": { "title": "", "company": "", "languageCode": "en", "address": "" },
   "fit": {
     "summary": "two or three sentences on how well the graph matches this job, honest about gaps",
     "requirements": [ { "requirement": "short requirement from the job", "evidence": ["node-id"], "strength": "strong|partial|gap", "note": "one short clause" } ]
@@ -1211,6 +1211,16 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
       if (known(id)) return true;
       warnings.push(`Removed a ${label} reference that isn't in your graph (${id || "no id"}).`); return false;
     });
+    // a recipient address must be in the posting as written; one the model made up or completed is dropped
+    const addr = String(result.job?.address || "").trim();
+    if (addr) {
+      const norm = (t) => String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+      const jd = norm(input?.jd || "");
+      if (!addr.split(/\n|;\s*/).map(norm).filter(Boolean).every((l) => jd.includes(l))) {
+        delete result.job.address;
+        warnings.push("The model suggested a recipient address that isn't in the posting, so it was left out. Add one yourself under Recipient address if you have it.");
+      } else if (!input?.address) warnings.push(`Recipient address taken from the posting: ${addr.replace(/\n/g, ", ")}. Check it before you send the letter, or set your own under Recipient address.`);
+    }
     const cv = result.cv || {};
     cv.experience = drop(cv.experience, "role").filter((x) => ["Role", "Break"].includes(byId.get(x.id).type));
     cv.projects = drop(cv.projects, "project");
@@ -1365,7 +1375,7 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
     e.preventDefault();
     const input = {
       jd: $("#jd").value.trim(), company: $("#company").value.trim(), contact: $("#contact").value.trim(),
-      lang: $("#lang").value, length: $("#length").value, notes: $("#notes").value.trim(), why: $("#why").value.trim(), wantLetter: $("#want-letter").checked,
+      lang: $("#lang").value, length: $("#length").value, notes: $("#notes").value.trim(), why: $("#why").value.trim(), address: $("#address").value.trim(), wantLetter: $("#want-letter").checked,
       ...($("#local-only")?.checked ? { localOnly: true } : {})
     };
     if (input.jd.length < 80) { status("Paste the full job description, at least a few lines.", true); return; }
@@ -1432,7 +1442,7 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
   }
   function openEntry(x) {
     current = x;
-    Object.entries({ jd: "jd", company: "company", contact: "contact", lang: "lang", length: "length", notes: "notes", why: "why" }).forEach(([k, id]) => ($("#" + id).value = x.input[k] ?? ""));
+    Object.entries({ jd: "jd", company: "company", contact: "contact", lang: "lang", length: "length", notes: "notes", why: "why", address: "address" }).forEach(([k, id]) => ($("#" + id).value = x.input[k] ?? ""));
     $("#want-letter").checked = !!x.input.wantLetter;
     if ($("#local-only")) $("#local-only").checked = !!x.input.localOnly;
     renderResult(x);
@@ -1521,6 +1531,7 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
     const letter = result.coverLetter;
     $("#tab-letter").hidden = true;
     $('[data-tab="letter"]').hidden = !letter;
+    $$('[data-export="both-pdf"]').forEach((b) => (b.hidden = !letter));
     paintDocs(result, input);
     selectTab("fit");
     $("#results").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1712,7 +1723,7 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
     }
     const nav = $(`#tab-${tab} .page-nav`);
     if (nav) {
-      nav.innerHTML = pages > 1 ? `<span>Page</span>${Array.from({ length: pages }, (_, i) => `<button type="button" data-page="${i + 1}">${i + 1}</button>`).join("")}${over ? `<em>you asked for ${want}</em>` : ""}`
+      nav.innerHTML = pages > 1 ? `<span>Page</span>${Array.from({ length: pages }, (_, i) => `<button type="button" data-page="${i + 1}">${i + 1}</button>`).join("")}${over ? `<em>${tab === "letter" ? "a letter should fit on one page" : `you asked for ${want}`}</em>` : ""}`
         : pages === 1 ? `<span>1 page</span>` : "";
     }
   }
@@ -2082,9 +2093,13 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
     const code = (result.job?.languageCode || (input.lang === "German" ? "de" : "en")).toLowerCase();
     const date = new Intl.DateTimeFormat(code.startsWith("de") ? "de-DE" : "en-GB", { dateStyle: "long" }).format(new Date());
     const company = input.company || result.job?.company || "";
+    // the recipient block: contact, company, then the address you gave (or the one in the posting)
+    const addr = String(input.address || result.job?.address || "").split(/\n|;\s*/).map((l) => l.trim()).filter(Boolean);
+    if (addr.length && addr[0].toLowerCase() === company.toLowerCase()) addr.shift();
+    const to = [input.contact, company, ...addr].filter(Boolean);
     return `
       <div class="l-head"><h1>${esc(me.name)}</h1><p>${contactLine()}</p></div>
-      <p class="l-meta">${[input.contact, company].filter(Boolean).map(esc).join("<br>")}${company || input.contact ? "<br><br>" : ""}${esc(date)}</p>
+      <p class="l-meta">${to.map(esc).join("<br>")}${to.length ? "<br><br>" : ""}${esc(date)}</p>
       ${L.subject ? `<p><b>${esc(L.subject)}</b></p>` : ""}
       <p>${esc(L.greeting || "")}</p>
       ${(L.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join("")}
@@ -2227,9 +2242,11 @@ ${fontLink()}
 @media print{.paper{width:auto;min-height:0;margin:0;padding-top:0!important;padding-bottom:0!important}.paper.cv-compact{page:compact}.paper.cv-sidebar{page:sidebar}.print-hint{display:none}}
 .print-hint{font:14px/1.45 system-ui,sans-serif;background:#FFF6D6;border-bottom:1px solid #E8D48A;padding:10px 16px;text-align:center}
 @media screen{body{background:#DCE1E7}.paper{margin:20px auto;box-shadow:0 1px 4px rgba(0,0,0,.15)}}</style></head>
-<body><div class="print-hint">This is a print-ready page, not the PDF yet. Press <b>Ctrl+P</b> (<b>⌘P</b> on a Mac), choose <b>Save as PDF</b> and paper size <b>A4</b>, with margins left at default.</div>${printCopy(root).outerHTML}<script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`;
+<body><div class="print-hint">This is a print-ready page, not the PDF yet. Press <b>Ctrl+P</b> (<b>⌘P</b> on a Mac), choose <b>Save as PDF</b> and paper size <b>A4</b>, with margins left at default.</div>${printCopies(root).map((c) => c.outerHTML).join("")}<script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`;
   }
 
+  // one paper, or several (CV then letter) in one document, each starting on a new page
+  const printCopies = (root) => [].concat(root).map((r, i) => { const c = printCopy(r); if (i) c.style.breakBefore = "page"; return c; });
   async function doPrint(root, title) {
     await ready;
     if (runtime.inArtifact) {
@@ -2239,7 +2256,7 @@ ${fontLink()}
       return;
     }
     const pr = $("#print-root");
-    pr.innerHTML = ""; pr.appendChild(printCopy(root));
+    pr.innerHTML = ""; printCopies(root).forEach((c) => pr.appendChild(c));
     const old = document.title; document.title = title;
     setTimeout(() => { window.print(); document.title = old; pr.innerHTML = ""; }, 60);
   }
@@ -2248,10 +2265,16 @@ ${fontLink()}
     if (!current) return;
     const [doc, kind] = b.dataset.export.split("-");
     // a letter with no reason of your own for applying: ask once per letter before it leaves
-    if (doc === "cl" && kind !== "copy" && !current.input?.why && !current.askedWhy) {
+    if ((doc === "cl" || doc === "both") && kind !== "copy" && !current.input?.why && !current.askedWhy) {
       current.askedWhy = true;
       if (!confirm("This letter gives no reason of your own for applying. A line or two in your words (Why this job) is one of the few parts of a letter recruiters still trust.\n\nExport anyway?")) return;
     }
+    // a letter that runs onto a second page: ask once, as recruiters expect one page
+    if ((doc === "cl" || doc === "both") && kind !== "copy" && !current.askedPages && pageCuts($("#cl-paper")).length > 0) {
+      current.askedPages = true;
+      if (!confirm("The cover letter runs onto a second page. A letter should fit on one: shorten a paragraph (click any text to edit), or export it as it is.\n\nExport anyway?")) return;
+    }
+    if (doc === "both") return doPrint([$("#cv-paper"), $("#cl-paper")], fileBase("CV-and-Cover-letter"));
     const root = doc === "cv" ? $("#cv-paper") : $("#cl-paper");
     const name = fileBase(doc === "cv" ? "CV" : "Cover-letter");
     try {

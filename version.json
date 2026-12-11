@@ -1,9 +1,10 @@
 {
-  "version": "1.14.0",
+  "version": "1.15.0",
   "date": "2026-12-11",
   "notes": [
-    "Why this job: an optional line in your own words on the job form; the cover letter opens with it, and exporting a letter without one asks once whether to go ahead.",
-    "Applications: a Channel field (online form, referral, recruiter, direct to hiring manager, agency, other), shown on each card, with outcomes by channel in the summary."
+    "Recipient address on cover letters: an optional field on the job form; otherwise the address the posting states, copied word for word (an address that isn't in the posting is dropped, and the one used is listed to check).",
+    "Letters that run onto a second page are marked in their tab, and exporting one asks once.",
+    "CV + letter (PDF): the CV and cover letter in one file, for application forms that take a single upload."
   ],
   "files": [
     "index.html",

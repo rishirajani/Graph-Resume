@@ -89,6 +89,8 @@ Your key is stored only in your browser's local storage. It isn't in the site's 
 
 **Evidence map:** under *Sections…* you can add a drawing of the graph behind the CV: its roles, projects and degrees linked to the skills it lists, with a QR code to the live graph. It is for readers who may not open links; it is a plain vector drawing (no script), follows what is left on the page when you delete items or hide sections, and goes into Word exports as a picture.
 
+**Recipient address:** optional on the job form. When it's empty and the posting states an address, the letter uses that one, word for word from the posting (the studio drops any address the model didn't find there and asks you to check the one it used); with an address the letter's word limit is a little lower so it stays on one page. **One page:** a letter that runs onto a second page is marked in its tab, and exporting it asks once. **CV + letter (PDF):** one file with the CV first and the letter on a new page, for application forms that take a single upload.
+
 **Why this job:** an optional line in your own words on the job form. The cover letter opens with it, and the model never invents a reason when it's empty; exporting a letter without one asks once whether to go ahead.
 
 Every text in the CV and letter preview is editable before export. **PDF** uses your browser's print dialog (choose "Save as PDF"); **Word** produces a .docx; recent results are kept in this browser under *Recent* and, unless you tick *Keep this CV and letter only on this device*, in `documents/` in your private repository, so your other connected devices can open them. That folder is never copied to the public site.

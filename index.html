@@ -278,6 +278,10 @@
           <input id="contact" type="text" placeholder="e.g. Ms. Weber">
         </div>
       </div>
+      <div class="field">
+        <label for="address">Recipient address <span class="opt">optional; taken from the posting when it states one</span></label>
+        <textarea id="address" rows="3" placeholder="Team or brand (if different from the company)&#10;Street and number&#10;Postcode and city"></textarea>
+      </div>
       <div class="field two">
         <div>
           <label for="lang">Language</label>
@@ -330,6 +334,7 @@
             <button class="btn ghost small" data-export="cv-docx">Word</button>
             <button class="btn ghost small" data-export="cv-md">Markdown</button>
             <button class="btn ghost small" data-export="cv-copy">Copy text</button>
+            <button class="btn ghost small" data-export="both-pdf" hidden title="The CV and the cover letter in one PDF, for forms that take a single file">CV + letter (PDF)</button>
             <button class="btn ghost small" data-restore="cv" type="button" hidden>Restore generated text</button>
             <button class="btn ghost small" id="cv-link-tab" type="button">Tailored link…</button>
             <button class="btn ghost small" id="cv-sections-btn" type="button" aria-expanded="false" aria-controls="cv-sections">Sections…</button>
@@ -349,6 +354,7 @@
             <button class="btn ghost small" data-export="cl-docx">Word</button>
             <button class="btn ghost small" data-export="cl-md">Markdown</button>
             <button class="btn ghost small" data-export="cl-copy">Copy text</button>
+            <button class="btn ghost small" data-export="both-pdf" hidden title="The CV and the cover letter in one PDF, for forms that take a single file">CV + letter (PDF)</button>
             <button class="btn ghost small" data-restore="cl" type="button" hidden>Restore generated text</button>
           </div>
         </div>
@@ -373,9 +379,9 @@
 <script src="resume.js"></script>
 <script src="owner.js?v=7d9c00eada"></script>
 <script src="ui.js?v=e74a6967a6"></script>
-<script src="core.js?v=6a0cdb82dd"></script>
+<script src="core.js?v=94c8ebd316"></script>
 <script src="lib/cytoscape.min.js?v=081591ab73"></script>
-<script>window.GR_V = {"ui.js":"e74a6967a6","core.js":"6a0cdb82dd","owner.js":"7d9c00eada","loader.js":"644fe75471","app.js":"4bcd8efffd","studio.js":"135e1ea0c0","customize.js":"4ca7d90498","styles.css":"4166e923b1","lib/cytoscape.min.js":"081591ab73","lib/docx.js":"e018e1d427","lib/qrcode.js":"18ae399f81"};</script>
+<script>window.GR_V = {"ui.js":"e74a6967a6","core.js":"94c8ebd316","owner.js":"7d9c00eada","loader.js":"644fe75471","app.js":"4bcd8efffd","studio.js":"713d6d0c62","customize.js":"4ca7d90498","styles.css":"4166e923b1","lib/cytoscape.min.js":"081591ab73","lib/docx.js":"e018e1d427","lib/qrcode.js":"18ae399f81"};</script>
 <script src="loader.js?v=644fe75471"></script>
 </body>
 </html>
