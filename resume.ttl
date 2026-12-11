@@ -217,7 +217,7 @@ cv:p-weft a schema:CreativeWork ;
     weft:kind "Project" ;
     schema:startDate "2026-10" ;
     schema:url "https://w3id.org/weft" ;
-    weft:highlight "Designed Weft, an OWL vocabulary of 28 terms extending Schema.org that links each skill to the roles, projects, courses and certifications behind it; published it under CC BY 4.0 with documentation in HTML, Turtle, JSON-LD and RDF/XML, a JSON-LD context and an example that uses every term.", "Gave every term a permanent w3id.org IRI that resolves by content negotiation, with versioned IRIs for each release (weft/1.0) and a changelog.", "Linked 69 skills and 5 languages to Wikidata and ESCO with SKOS exactMatch/closeMatch mappings.", "Validated the published graph with SHACL shapes and domain/range checks in a GitHub Actions pipeline that blocks publishing on violations." ;
+    weft:highlight "Designed Weft, an OWL vocabulary of 28 terms extending Schema.org that links each skill to the roles, projects, courses and certifications behind it; published it under CC BY 4.0 with documentation in HTML, Turtle, JSON-LD and RDF/XML, a JSON-LD context and an example that uses every term.", "Gave every term a permanent w3id.org IRI that resolves by content negotiation, with versioned IRIs for each release (weft/1.0, weft/1.1), a changelog, and each release archived on Zenodo with a DOI.", "Linked 69 skills and 5 languages to Wikidata and ESCO with SKOS exactMatch/closeMatch mappings.", "Validated the published graph with SHACL shapes and domain/range checks in a GitHub Actions pipeline that blocks publishing on violations." ;
     weft:used cv:s-ontology, cv:s-owl, cv:s-rdf, cv:s-rdfs, cv:s-shacl, cv:s-turtle, cv:s-semmodel, cv:s-python, cv:s-cicd, cv:s-git, cv:s-docs, cv:s-claudecode .
 
 cv:p-jobmarket a schema:CreativeWork ;
@@ -889,7 +889,7 @@ cv:o-flex-flexathon-part a wfo:Contribution ;
 
 cv:o-weft-w3id a wfo:Outcome ;
     schema:description "Weft's permanent identifiers were accepted into w3id.org" ;
-    wfo:fromHighlight "Gave every term a permanent w3id.org IRI that resolves by content negotiation, with versioned IRIs for each release (weft/1.0) and a changelog." ;
+    wfo:fromHighlight "Gave every term a permanent w3id.org IRI that resolves by content negotiation, with versioned IRIs for each release (weft/1.0, weft/1.1), a changelog, and each release archived on Zenodo with a DOI." ;
     wfo:statedBy cv:o-weft-w3id-author ;
     wfo:publishedIn cv:o-weft-w3id-source .
 
@@ -903,6 +903,27 @@ cv:o-weft-w3id-source a schema:WebPage ;
 
 cv:o-weft-w3id-part a wfo:Contribution ;
     wfo:towards cv:o-weft-w3id ;
+    wfo:by cv:me ;
+    wfo:as wfo:role-led ;
+    wfo:through cv:p-weft ;
+    wfo:statedBy cv:me .
+
+cv:o-weft-zenodo a wfo:Outcome ;
+    schema:description "Weft's releases are archived on Zenodo with a citable DOI" ;
+    wfo:fromHighlight "Gave every term a permanent w3id.org IRI that resolves by content negotiation, with versioned IRIs for each release (weft/1.0, weft/1.1), a changelog, and each release archived on Zenodo with a DOI." ;
+    wfo:statedBy cv:o-weft-zenodo-author ;
+    wfo:publishedIn cv:o-weft-zenodo-source .
+
+cv:o-weft-zenodo-author a schema:Organization ;
+    schema:name "Zenodo (CERN)" ;
+    schema:url "https://zenodo.org/" .
+
+cv:o-weft-zenodo-source a schema:WebPage ;
+    schema:name "Zenodo: Weft, all versions (doi:10.5281/zenodo.25082986)" ;
+    schema:url "https://doi.org/10.5281/zenodo.25082986" .
+
+cv:o-weft-zenodo-part a wfo:Contribution ;
+    wfo:towards cv:o-weft-zenodo ;
     wfo:by cv:me ;
     wfo:as wfo:role-led ;
     wfo:through cv:p-weft ;

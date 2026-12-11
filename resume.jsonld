@@ -721,7 +721,7 @@
       "url": "https://w3id.org/weft",
       "weft:highlight": [
         "Designed Weft, an OWL vocabulary of 28 terms extending Schema.org that links each skill to the roles, projects, courses and certifications behind it; published it under CC BY 4.0 with documentation in HTML, Turtle, JSON-LD and RDF/XML, a JSON-LD context and an example that uses every term.",
-        "Gave every term a permanent w3id.org IRI that resolves by content negotiation, with versioned IRIs for each release (weft/1.0) and a changelog.",
+        "Gave every term a permanent w3id.org IRI that resolves by content negotiation, with versioned IRIs for each release (weft/1.0, weft/1.1), a changelog, and each release archived on Zenodo with a DOI.",
         "Linked 69 skills and 5 languages to Wikidata and ESCO with SKOS exactMatch/closeMatch mappings.",
         "Validated the published graph with SHACL shapes and domain/range checks in a GitHub Actions pipeline that blocks publishing on violations."
       ],
@@ -2660,7 +2660,7 @@
       "@id": "cv:o-weft-w3id",
       "@type": "wfo:Outcome",
       "description": "Weft's permanent identifiers were accepted into w3id.org",
-      "wfo:fromHighlight": "Gave every term a permanent w3id.org IRI that resolves by content negotiation, with versioned IRIs for each release (weft/1.0) and a changelog.",
+      "wfo:fromHighlight": "Gave every term a permanent w3id.org IRI that resolves by content negotiation, with versioned IRIs for each release (weft/1.0, weft/1.1), a changelog, and each release archived on Zenodo with a DOI.",
       "wfo:statedBy": {
         "@id": "cv:o-weft-w3id-author"
       },
@@ -2685,6 +2685,49 @@
       "@type": "wfo:Contribution",
       "wfo:towards": {
         "@id": "cv:o-weft-w3id"
+      },
+      "wfo:by": {
+        "@id": "cv:me"
+      },
+      "wfo:as": {
+        "@id": "wfo:role-led"
+      },
+      "wfo:through": {
+        "@id": "cv:p-weft"
+      },
+      "wfo:statedBy": {
+        "@id": "cv:me"
+      }
+    },
+    {
+      "@id": "cv:o-weft-zenodo",
+      "@type": "wfo:Outcome",
+      "description": "Weft's releases are archived on Zenodo with a citable DOI",
+      "wfo:fromHighlight": "Gave every term a permanent w3id.org IRI that resolves by content negotiation, with versioned IRIs for each release (weft/1.0, weft/1.1), a changelog, and each release archived on Zenodo with a DOI.",
+      "wfo:statedBy": {
+        "@id": "cv:o-weft-zenodo-author"
+      },
+      "wfo:publishedIn": {
+        "@id": "cv:o-weft-zenodo-source"
+      }
+    },
+    {
+      "@id": "cv:o-weft-zenodo-author",
+      "@type": "Organization",
+      "name": "Zenodo (CERN)",
+      "url": "https://zenodo.org/"
+    },
+    {
+      "@id": "cv:o-weft-zenodo-source",
+      "@type": "WebPage",
+      "name": "Zenodo: Weft, all versions (doi:10.5281/zenodo.25082986)",
+      "url": "https://doi.org/10.5281/zenodo.25082986"
+    },
+    {
+      "@id": "cv:o-weft-zenodo-part",
+      "@type": "wfo:Contribution",
+      "wfo:towards": {
+        "@id": "cv:o-weft-zenodo"
       },
       "wfo:by": {
         "@id": "cv:me"

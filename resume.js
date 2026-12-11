@@ -615,14 +615,14 @@ window.RESUME = {
     {
       "id": "p-weft",
       "type": "Project",
-      "brief": "Designed and published an open ontology for career data, with permanent w3id.org identifiers and SHACL validation in a GitHub Actions pipeline.",
+      "brief": "Designed and published an open ontology for career data, with permanent w3id.org identifiers, releases archived on Zenodo with a DOI, and SHACL validation in a GitHub Actions pipeline.",
       "label": "Weft: designed and published an open ontology for evidence-backed career graphs",
       "short": "Weft ontology",
       "start": "2026-10",
       "url": "https://w3id.org/weft",
       "highlights": [
         "Designed Weft, an OWL vocabulary of 28 terms extending Schema.org that links each skill to the roles, projects, courses and certifications behind it; published it under CC BY 4.0 with documentation in HTML, Turtle, JSON-LD and RDF/XML, a JSON-LD context and an example that uses every term.",
-        "Gave every term a permanent w3id.org IRI that resolves by content negotiation, with versioned IRIs for each release (weft/1.0) and a changelog.",
+        "Gave every term a permanent w3id.org IRI that resolves by content negotiation, with versioned IRIs for each release (weft/1.0, weft/1.1), a changelog, and each release archived on Zenodo with a DOI.",
         "Linked 69 skills and 5 languages to Wikidata and ESCO with SKOS exactMatch/closeMatch mappings.",
         "Validated the published graph with SHACL shapes and domain/range checks in a GitHub Actions pipeline that blocks publishing on violations."
       ],
@@ -639,6 +639,21 @@ window.RESUME = {
           "source": {
             "name": "perma-id/w3id.org pull request 7090: weft",
             "url": "https://github.com/perma-id/w3id.org/pull/7090"
+          },
+          "confirmations": []
+        },
+        {
+          "id": "o-weft-zenodo",
+          "part": "led",
+          "from": "archived on Zenodo with a DOI",
+          "text": "Weft's releases are archived on Zenodo with a citable DOI",
+          "statedBy": {
+            "name": "Zenodo (CERN)",
+            "url": "https://zenodo.org/"
+          },
+          "source": {
+            "name": "Zenodo: Weft, all versions (doi:10.5281/zenodo.25082986)",
+            "url": "https://doi.org/10.5281/zenodo.25082986"
           },
           "confirmations": []
         }
