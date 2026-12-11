@@ -2376,6 +2376,9 @@
           "@id": "wfo:qualifier-about"
         }
       },
+      "wfo:visibility": {
+        "@id": "wfo:visibility-public"
+      },
       "wfo:statedBy": [
         {
           "@id": "cv:me"
@@ -2413,6 +2416,9 @@
         },
         "minValue": 100,
         "maxValue": 150
+      },
+      "wfo:visibility": {
+        "@id": "wfo:visibility-public"
       },
       "wfo:statedBy": [
         {
@@ -2454,6 +2460,9 @@
         "unitCode": "P1",
         "value": 20
       },
+      "wfo:visibility": {
+        "@id": "wfo:visibility-public"
+      },
       "wfo:statedBy": [
         {
           "@id": "cv:me"
@@ -2491,6 +2500,9 @@
         "wfo:qualifier": {
           "@id": "wfo:qualifier-about"
         }
+      },
+      "wfo:visibility": {
+        "@id": "wfo:visibility-public"
       },
       "wfo:statedBy": [
         {
@@ -2530,6 +2542,9 @@
           "@id": "wfo:qualifier-about"
         }
       },
+      "wfo:visibility": {
+        "@id": "wfo:visibility-public"
+      },
       "wfo:statedBy": [
         {
           "@id": "cv:me"
@@ -2565,6 +2580,9 @@
         "unitCode": "P1",
         "minValue": -16,
         "maxValue": -14
+      },
+      "wfo:visibility": {
+        "@id": "wfo:visibility-public"
       },
       "wfo:statedBy": [
         {
@@ -2606,6 +2624,9 @@
           "@id": "wfo:qualifier-at-least"
         }
       },
+      "wfo:visibility": {
+        "@id": "wfo:visibility-public"
+      },
       "wfo:statedBy": [
         {
           "@id": "cv:me"
@@ -2643,6 +2664,9 @@
         "wfo:qualifier": {
           "@id": "wfo:qualifier-at-least"
         }
+      },
+      "wfo:visibility": {
+        "@id": "wfo:visibility-public"
       },
       "wfo:statedBy": [
         {
@@ -2798,6 +2822,9 @@
         "@type": "QuantitativeValue",
         "unitCode": "C62",
         "value": 0.61
+      },
+      "wfo:visibility": {
+        "@id": "wfo:visibility-public"
       },
       "wfo:statedBy": [
         {

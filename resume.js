@@ -149,6 +149,7 @@ window.RESUME = {
       "outcomes": [
         {
           "id": "o-nobel-reporting",
+          "visibility": "public",
           "part": "led",
           "from": "reducing manual reporting time",
           "text": "Manual reporting time fell by about 40% after recurring extraction and reporting were automated",
@@ -234,6 +235,7 @@ window.RESUME = {
       "outcomes": [
         {
           "id": "o-flex-repeat",
+          "visibility": "public",
           "part": "contributed",
           "from": "basis points",
           "text": "Repeat-transaction rates rose by 100-150 basis points after a lending partner restructured a policy that was rejecting repeat transactions",
@@ -246,6 +248,7 @@ window.RESUME = {
         },
         {
           "id": "o-flex-cardless-rejects",
+          "visibility": "public",
           "part": "contributed",
           "from": "Cardless EMI beyond",
           "text": "One category of Cardless EMI rejects fell from 20% to 5% after a lender launched Cardless EMI beyond its largest marketplace partner",
@@ -261,6 +264,7 @@ window.RESUME = {
         },
         {
           "id": "o-flex-cardless-success",
+          "visibility": "public",
           "part": "contributed",
           "from": "Cardless EMI beyond",
           "text": "The lender's success rates rose by about 10% on average after the Cardless EMI launch",
@@ -273,6 +277,7 @@ window.RESUME = {
         },
         {
           "id": "o-flex-cardless-restart",
+          "visibility": "public",
           "part": "contributed",
           "from": "Cardless EMI beyond",
           "text": "The lender's success rate on other merchants rose by about 5% after it restarted the programme there",
@@ -285,6 +290,7 @@ window.RESUME = {
         },
         {
           "id": "o-flex-dropoffs",
+          "visibility": "public",
           "part": "contributed",
           "from": "14–16%",
           "text": "Drop-offs in the lending funnel fell by a reported 14-16% after funnel improvements",
@@ -297,6 +303,7 @@ window.RESUME = {
         },
         {
           "id": "o-flex-activations",
+          "visibility": "public",
           "part": "contributed",
           "from": "2.5x",
           "text": "Campaign activations grew over 2.5x after proof points from the December 2021 campaigns improved the growth-hacking campaigns",
@@ -309,6 +316,7 @@ window.RESUME = {
         },
         {
           "id": "o-flex-defunct",
+          "visibility": "public",
           "part": "led",
           "from": "defunct merchants",
           "text": "Over 100 defunct merchants that had slipped through were removed from the network after suspicious transaction patterns on inactive storefronts were investigated",
@@ -753,6 +761,7 @@ window.RESUME = {
       "outcomes": [
         {
           "id": "o-heat-validation",
+          "visibility": "public",
           "part": "led",
           "from": "Spearman",
           "text": "The heat-risk ranking agreed with Landsat surface temperature (Spearman rho = 0.61 across 400 grid cells)",
