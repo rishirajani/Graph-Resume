@@ -1,11 +1,11 @@
 {
-  "version": "1.16.0",
+  "version": "1.16.1",
   "date": "2026-12-11",
   "notes": [
-    "Results follow Weft Outcomes 0.2: a figure is a change (signed: a fall is negative) or a level with its baseline, in percent, a number, basis points, percentage points or times, and can be marked about, at least, at most or exactly.",
-    "Who may see a result: public, internal (published without its figures, with a figure-free text) or confidential (never published and never sent to the model). Publishing lists figures that don't have a decision yet.",
-    "A result can be stated by more than one party.",
-    "Publishing checks the public graph with Weft Outcomes' new shapes for the published copy."
+    "Tailored links: a hidden item added to a link now carries its results as visitors would see them (no confirmers, nothing confidential, internal results without figures).",
+    "The owner's visitor view and the public JSON-LD/Turtle download apply the same result rules as the published site.",
+    "Publishing stops if an internal or confidential result's figure is still in its highlight, and lists results whose figures have no visibility decision yet.",
+    "A confirmation of your own work is dropped before anything is shared, so statuses match everywhere; an empty statedBy counts as you; percentage points and times are only allowed on changes."
   ],
   "files": [
     "index.html",

@@ -27,7 +27,7 @@
       const base = window.RESUME_PUBLIC || window.RESUME;
       const R = JSON.parse(JSON.stringify(base));
       const omit = new Set(p.omit || []), addIds = new Set((p.add || []).map((n) => n.id));
-      const unhide = (n) => { const c = { ...n }; delete c.private; return c; };
+      const unhide = (n) => { const c = { ...n }; delete c.private; return window.GRCORE?.publicOutcomes ? window.GRCORE.publicOutcomes(c) : c; };
       R.nodes = R.nodes.map((n) => (omit.has(n.id) ? { ...n, private: true } : addIds.has(n.id) ? unhide(n) : n));
       const have = new Set(R.nodes.map((n) => n.id));
       for (const n of p.add || []) if (!have.has(n.id)) { R.nodes.push(unhide(n)); have.add(n.id); }

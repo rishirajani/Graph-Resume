@@ -66,7 +66,8 @@
       const cand = new Set(nodes.filter((n) => out.has(n.id)).flatMap(refsOf));
       for (const n of kept) if (["Organization", "School", "Skill"].includes(n.type) && cand.has(n.id) && !used.has(n.id)) { out.add(n.id); changed = true; }
     }
-    return nodes.filter((n) => !out.has(n.id));
+    // and of what's kept, only what visitors may see of its results
+    return nodes.filter((n) => !out.has(n.id)).map(publicOutcomes);
   }
 
   const SCHEMA_TYPE = {
@@ -104,7 +105,8 @@
   const VISIBILITY = ["public", "internal", "confidential"];
   const FIGURES = ["measure", "change", "baseline"];
   // who states an outcome: "me" or { name, url, type }, as a list
-  const statersOf = (o) => (o.statedBy == null ? ["me"] : Array.isArray(o.statedBy) ? o.statedBy : [o.statedBy]);
+  const statersOf = (o) => (o.statedBy == null || (Array.isArray(o.statedBy) && !o.statedBy.length) ? ["me"]
+    : Array.isArray(o.statedBy) ? o.statedBy : [o.statedBy]);
   const othersOf = (o) => statersOf(o).filter((p) => p !== "me");
   // the one highlight of an item that contains `from`; null if none or more than one does
   function highlightFor(n, o) {
@@ -135,6 +137,7 @@
       if (o.from && !highlightFor(n, o)) out.push(`${where}: "${o.from}" must appear in exactly one of the item's highlights.`);
       if (othersOf(o).length && !(o.source && o.source.name)) out.push(`${where}: an outcome someone else states needs a source with a name.`);
       if (othersOf(o).some((p) => !p || !p.name)) out.push(`${where}: each party in statedBy is "me" or has a name.`);
+      if (Array.isArray(o.statedBy) && !o.statedBy.length) out.push(`${where}: statedBy is an empty list; leave it out if only you state it.`);
       for (const f of FIGURES) {
         const q = o[f];
         if (q == null) continue;
@@ -146,10 +149,16 @@
         if (q.qualifier != null && !QUALIFIERS[q.qualifier]) out.push(`${where}: ${f}'s qualifier must be about, at least, at most or exactly.`);
         if (q.qualifier && q.qualifier !== "about" && q.value == null) out.push(`${where}: ${f}: at least, at most and exactly go with a single value, not a range.`);
         if (f === "change" && q.unit === "times" && nums.some((k) => q[k] <= 0)) out.push(`${where}: a change in times is after divided by before, so it is above zero.`);
+        if (f !== "change" && (q.unit === "pp" || q.unit === "times")) out.push(`${where}: "${q.unit}" is for a change; a level or baseline that is a rate is in percent ("P1").`);
       }
       if (o.visibility != null && !VISIBILITY.includes(o.visibility)) out.push(`${where}: visibility must be public, internal or confidential.`);
       if (o.visibility === "internal" && /\d/.test(o.text || "") && !o.publicText) out.push(`${where}: an internal outcome is published without its figure; give publicText, the result without it.`);
       if (o.publicText && /\d/.test(o.publicText)) out.push(`${where}: publicText should leave the figure out.`);
+      // a result kept back is pointless if its figure still sits in a highlight that is published
+      // and sent to the model
+      const hl = highlightFor(n, o);
+      if ((o.visibility === "internal" || o.visibility === "confidential") && hl && /\d/.test(hl))
+        out.push(`${where}: it is ${o.visibility}, but its highlight ("${hl.slice(0, 60)}…") still gives figures. Take the figure out of the highlight (and update "from"), or mark the result public.`);
       for (const k of o.confirmations || []) {
         if (!["manager", "client", "assessor", "organisation", "colleague"].includes(k.standing)) out.push(`${where}: a confirmation's standing must be manager, client, assessor, organisation or colleague.`);
         if (!["confirms", "disputes"].includes(k.stance)) out.push(`${where}: a confirmation's stance must be confirms or disputes.`);
@@ -164,7 +173,8 @@
   // an internal outcome without its figures
   function publicOutcome(o) {
     if (o.visibility === "confidential") return null;
-    const p = { ...o, confirmations: (o.confirmations || []).map(({ by, ...k }) => k) };
+    // a confirmation of one's own work never counts, so it goes before `by` is dropped
+    const p = { ...o, confirmations: (o.confirmations || []).filter((k) => k.by !== "me").map(({ by, ...k }) => k) };
     if (o.visibility === "internal") { for (const f of FIGURES) delete p[f]; delete p.from; p.text = o.publicText || o.text; }
     delete p.publicText;
     return p;
@@ -179,7 +189,7 @@
   };
 
   // version of the shared code; must match release.json (checked when publishing)
-  const VERSION = "1.16.0";
+  const VERSION = "1.16.1";
   // where released versions are announced (copies of the code check this for updates)
   const UPSTREAM = "https://rishirajani.github.io/Graph-Resume/";
   // relations come from Weft, an open vocabulary with permanent IRIs (https://w3id.org/weft)
@@ -215,7 +225,9 @@
     };
     const ref = (id) => ({ "@id": id });
     const party = (id, p) => ({ "@id": id, "@type": p.type || "Organization", name: p.name, ...(p.url ? { url: p.url } : {}) });
-    return outcomesOf(n).flatMap((o) => {
+    // without the private copy's details, only what others may see: never anything confidential,
+    // and internal results without their figures
+    return outcomesOf(withPrivate ? n : publicOutcomes(n)).flatMap((o) => {
       const id = "cv:" + o.id, part = id + "-part", objs = [];
       const out = { "@id": id, "@type": "wfo:Outcome", description: o.text };
       const hl = highlightFor(n, o); if (hl) out["wfo:fromHighlight"] = hl;

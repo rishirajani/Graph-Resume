@@ -189,7 +189,9 @@
       refsOf(n).forEach((r) => { if (!pub.has(r) && ["Organization", "School", "Skill", "SkillGroup"].includes(byId.get(r)?.type)) visit(r); });
     };
     ids.forEach(visit);
-    return [...out.values()].map((n) => { const c = JSON.parse(JSON.stringify(n)); delete c.private; return c; });
+    // a hidden item goes to the company as visitors would see its results: no confirmers,
+    // nothing confidential, internal results without figures
+    return [...out.values()].map((n) => { const c = JSON.parse(JSON.stringify(n)); delete c.private; return window.GRCORE.publicOutcomes(c); });
   }
 
   // what a tailored CV contains: its items and its skills

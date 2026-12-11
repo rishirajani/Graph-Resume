@@ -505,7 +505,7 @@
       const bits = [`<span class="o-part">${esc(PART_LABEL[o.part] || o.part)}</span>`, badge(part)];
       if (result !== "stated") bits.push(`result ${badge(result)}`);
       const others = G.othersOf ? G.othersOf(o) : (o.statedBy ? [o.statedBy] : []);
-      if (others.length) bits.push(`result published by ${others.map((p) => esc(p.name)).join(" and ")}${o.source?.url ? ` (<a href="${esc(o.source.url)}" target="_blank" rel="noopener">source</a>)` : ""}`);
+      if (others.length) bits.push(`result published by ${others.map((p) => esc(p.name)).join(", ").replace(/, ([^,]*)$/, " and $1")}${o.source?.url ? ` (<a href="${esc(o.source.url)}" target="_blank" rel="noopener">source</a>)` : ""}`);
       return `<li><span class="o-text">${esc(o.text)}</span><span class="o-meta">${bits.join(" · ")}</span></li>`;
     };
     return `${heading}<ul class="outcomes">${os.map(li).join("")}</ul>`;
