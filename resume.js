@@ -85,7 +85,8 @@ window.RESUME = {
           "ids": [
             "s-docker",
             "s-git",
-            "s-cicd"
+            "s-cicd",
+            "s-claudecode"
           ]
         },
         {
@@ -653,7 +654,8 @@ window.RESUME = {
         "s-python",
         "s-cicd",
         "s-git",
-        "s-docs"
+        "s-docs",
+        "s-claudecode"
       ]
     },
     {
@@ -677,7 +679,8 @@ window.RESUME = {
         "s-etl",
         "s-rest",
         "s-dq",
-        "s-git"
+        "s-git",
+        "s-claudecode"
       ]
     },
     {
@@ -1453,6 +1456,12 @@ window.RESUME = {
       "exactMatch": [
         "wd:Q1359246"
       ]
+    },
+    {
+      "id": "s-claudecode",
+      "type": "Skill",
+      "label": "AI-assisted development (Claude Code)",
+      "group": "g-sw"
     },
     {
       "id": "g-games",

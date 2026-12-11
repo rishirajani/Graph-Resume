@@ -758,6 +758,9 @@
         },
         {
           "@id": "cv:s-docs"
+        },
+        {
+          "@id": "cv:s-claudecode"
         }
       ]
     },
@@ -799,6 +802,9 @@
         },
         {
           "@id": "cv:s-git"
+        },
+        {
+          "@id": "cv:s-claudecode"
         }
       ]
     },
@@ -2140,6 +2146,17 @@
           "@id": "http://www.wikidata.org/entity/Q1359246"
         }
       ],
+      "weft:inGroup": [
+        {
+          "@id": "cv:g-sw"
+        }
+      ]
+    },
+    {
+      "@id": "cv:s-claudecode",
+      "@type": "DefinedTerm",
+      "name": "AI-assisted development (Claude Code)",
+      "weft:kind": "Skill",
       "weft:inGroup": [
         {
           "@id": "cv:g-sw"
