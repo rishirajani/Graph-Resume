@@ -1,10 +1,9 @@
 {
-  "version": "1.13.0",
+  "version": "1.14.0",
   "date": "2026-12-11",
   "notes": [
-    "Short CV for recruiters: the published site offers Short CV (a one-to-two-page summary, cv.html) and CV (PDF) next to the graph, built from new optional brief fields in resume.js (see README). Copies need the new file tools/brief.mjs and the updated tools/publish.mjs; without brief fields they show the three latest roles with two highlights each. Switch it off under Customize → Features.",
-    "New CV layout, Sidebar: experience and projects in the main column, with skills, education, languages and certifications in a side column (Customize → CV and letter). Word exports keep one column.",
-    "The studio names tools in CV bullets (\"Built … in Python and SQL\"), only from the skills that role or project lists, and warns when a bullet names a tool the item doesn't list."
+    "Why this job: an optional line in your own words on the job form; the cover letter opens with it, and exporting a letter without one asks once whether to go ahead.",
+    "Applications: a Channel field (online form, referral, recruiter, direct to hiring manager, agency, other), shown on each card, with outcomes by channel in the summary."
   ],
   "files": [
     "index.html",

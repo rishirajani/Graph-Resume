@@ -7,7 +7,7 @@
 <meta name="description" content="Rishi Rajani's resume as an explorable knowledge graph: experience, education, projects and skills, and how they connect.">
 <meta property="og:title" content="Rishi Rajani · Resume graph">
 <meta property="og:description" content="An explorable knowledge graph of experience, education, projects and skills.">
-<link rel="stylesheet" href="styles.css?v=8294a64166">
+<link rel="stylesheet" href="styles.css?v=4166e923b1">
 <link rel="alternate" type="text/turtle" href="resume.ttl" title="This resume as RDF (Turtle)">
 <link rel="alternate" type="application/ld+json" href="resume.jsonld" title="This resume as JSON-LD">
 </head>
@@ -300,6 +300,11 @@
         <label for="notes">Anything to emphasise <span class="opt">optional</span></label>
         <input id="notes" type="text" placeholder="e.g. lead with ontology work, mention relocation is not needed">
       </div>
+      <div class="field">
+        <label for="why">Why this job <span class="opt">optional, one or two lines in your own words</span></label>
+        <input id="why" type="text" maxlength="300" placeholder="e.g. I use your app every week and want to work on the data behind it">
+        <p class="help">The cover letter opens with it. Recruiters see a lot of AI-polished letters, and a real reason in your own words is one of the few parts they still read as genuine. Nothing is made up when it's empty.</p>
+      </div>
       <label class="check"><input type="checkbox" id="want-letter" checked> Also write a cover letter</label>
       <label class="check" id="local-only-row" hidden><input type="checkbox" id="local-only"> Keep this CV and letter only on this device <span class="muted">(otherwise it is also saved to your private repository, so your other devices can open it)</span></label>
       <button class="btn ink wide" id="generate-btn">Write tailored CV</button>
@@ -368,9 +373,9 @@
 <script src="resume.js"></script>
 <script src="owner.js?v=7d9c00eada"></script>
 <script src="ui.js?v=e74a6967a6"></script>
-<script src="core.js?v=f5c5b8dacf"></script>
+<script src="core.js?v=6a0cdb82dd"></script>
 <script src="lib/cytoscape.min.js?v=081591ab73"></script>
-<script>window.GR_V = {"ui.js":"e74a6967a6","core.js":"f5c5b8dacf","owner.js":"7d9c00eada","loader.js":"644fe75471","app.js":"4bcd8efffd","studio.js":"7d522c6b73","customize.js":"4ca7d90498","styles.css":"8294a64166","lib/cytoscape.min.js":"081591ab73","lib/docx.js":"e018e1d427","lib/qrcode.js":"18ae399f81"};</script>
+<script>window.GR_V = {"ui.js":"e74a6967a6","core.js":"6a0cdb82dd","owner.js":"7d9c00eada","loader.js":"644fe75471","app.js":"4bcd8efffd","studio.js":"135e1ea0c0","customize.js":"4ca7d90498","styles.css":"4166e923b1","lib/cytoscape.min.js":"081591ab73","lib/docx.js":"e018e1d427","lib/qrcode.js":"18ae399f81"};</script>
 <script src="loader.js?v=644fe75471"></script>
 </body>
 </html>

@@ -499,6 +499,9 @@
   // tracker/visits.json, written hourly from GoatCounter by .github/workflows/visits.yml.
   const APP_STATUS = ["Preparing", "Applied", "Interviewing", "Offer", "Accepted", "Rejected", "Withdrawn", "No reply"];
   const OPEN_STATUS = new Set(["Preparing", "Applied", "Interviewing", "Offer"]);
+  // how the application reached them: hiring is moving from online forms to referrals and recruiters,
+  // so this is kept to see later whether the channel changes the outcome
+  const APP_CHANNEL = ["Online form", "Referral", "Recruiter", "Direct to hiring manager", "Agency", "Other"];
   const todayIso = () => new Date().toISOString().slice(0, 10);
   const fmtDay = (d) => { if (!d) return ""; const x = new Date(d + "T12:00:00Z"); return isNaN(x) ? d : x.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
   const daysSince = (d) => (d ? Math.round((Date.parse(todayIso()) - Date.parse(d)) / 864e5) : null);
@@ -536,7 +539,7 @@
         <select data-f="status" aria-label="Status for ${esc(a.company || "this application")}" class="app-status s-${esc((a.status || "").toLowerCase().replace(/\s+/g, "-"))}">
           ${APP_STATUS.map((s) => `<option${s === a.status ? " selected" : ""}>${s}</option>`).join("")}</select>
       </header>
-      <p class="app-meta">${a.applied ? `Applied ${esc(fmtDay(a.applied))}${age != null && age >= 0 ? ` <span class="vis-meta">(${age === 0 ? "today" : age === 1 ? "yesterday" : age + " days ago"})</span>` : ""}` : "Not applied yet"}
+      <p class="app-meta">${a.channel ? `<span class="app-channel">${esc(a.channel)}</span> · ` : ""}${a.applied ? `Applied ${esc(fmtDay(a.applied))}${age != null && age >= 0 ? ` <span class="vis-meta">(${age === 0 ? "today" : age === 1 ? "yesterday" : age + " days ago"})</span>` : ""}` : "Not applied yet"}
         ${a.salary ? ` · Salary asked: ${esc(/^\d{4,7}$/.test(String(a.salary).trim()) ? "€" + Number(a.salary).toLocaleString("en-GB") : a.salary)}` : ""}${url ? ` · <a href="${esc(url)}" target="_blank" rel="noopener">Job posting</a>` : ""}</p>
       ${a.link ? `<div class="app-link">${link ? `Tailored link <code>${esc(link.id)}</code>${link.off ? " (switched off)" : ""}` : `Tailored link <code>${esc(a.link)}</code> (no longer in your links)`} · ${visitsHtml(v, a.link)}</div>` : ""}
       <div class="app-foot">
@@ -558,6 +561,7 @@
         <div class="field"><label for="af-role">Role</label><input id="af-role" type="text" value="${esc(a.role || "")}"></div>
         <div class="field"><label for="af-applied">Applied on <span class="opt">empty if not yet</span></label><input id="af-applied" type="date" value="${esc(a.applied || "")}"></div>
         <div class="field"><label for="af-status">Status</label><select id="af-status">${APP_STATUS.map((s) => `<option${s === (a.status || "Applied") ? " selected" : ""}>${s}</option>`).join("")}</select></div>
+        <div class="field"><label for="af-channel">Channel <span class="opt">how it reached them</span></label><select id="af-channel"><option value="">Not recorded</option>${APP_CHANNEL.map((c) => `<option${c === a.channel ? " selected" : ""}>${c}</option>`).join("")}</select></div>
         <div class="field"><label for="af-link">Tailored link <span class="opt">optional</span></label><select id="af-link"><option value="">None</option>${links.slice().reverse().map(opt).join("")}</select></div>
         <div class="field"><label for="af-salary">Salary you asked for <span class="opt">optional</span></label><input id="af-salary" type="text" value="${esc(a.salary || "")}" placeholder="e.g. €63,000"></div>
         <div class="field"><label for="af-url">Job posting <span class="opt">optional</span></label><input id="af-url" type="url" value="${esc(a.url || "")}" placeholder="https://…"></div>
@@ -601,7 +605,7 @@
       f.addEventListener("submit", (e) => {
         e.preventDefault();
         const val = (id) => $(id).value.trim();
-        const next = { company: val("#af-company"), role: val("#af-role"), applied: val("#af-applied"), status: val("#af-status"),
+        const next = { company: val("#af-company"), role: val("#af-role"), applied: val("#af-applied"), status: val("#af-status"), channel: val("#af-channel"),
           link: val("#af-link"), salary: val("#af-salary"), url: val("#af-url"), followUp: val("#af-follow"), notes: $("#af-notes").value.trim() };
         Object.keys(next).forEach((k) => { if (next[k] === "" && k !== "company") delete next[k]; });
         if (isNew) {
@@ -611,7 +615,7 @@
           save((as) => {
             const x = as.find((y) => y.id === a.id); if (!x) throw new Error("This application was deleted in the meantime.");
             if (x.status !== next.status) (x.history = x.history || []).push({ status: next.status, date: todayIso() });
-            for (const k of ["company", "role", "applied", "status", "link", "salary", "url", "followUp", "notes"]) { if (k in next) x[k] = next[k]; else delete x[k]; }
+            for (const k of ["company", "role", "applied", "status", "channel", "link", "salary", "url", "followUp", "notes"]) { if (k in next) x[k] = next[k]; else delete x[k]; }
           }, `Application ${a.company}: edited`);
         }
       });
@@ -624,8 +628,15 @@
     const count = (s) => list.filter((a) => a.status === s).length;
     const totalVisitors = Object.values(visits?.links || {}).reduce((n, d) => n + (d.visitors || 0), 0);
     const unlinked = links.filter((l) => !l.off && !list.some((a) => a.link === l.id));
+    // outcomes by channel, once at least one application records its channel
+    const byChannel = [...APP_CHANNEL, ""].map((c) => {
+      const xs = list.filter((a) => (a.channel || "") === c && a.status !== "Preparing");
+      const fwd = xs.filter((a) => ["Interviewing", "Offer", "Accepted"].includes(a.status) || (a.history || []).some((h) => h.status === "Interviewing")).length;
+      return xs.length ? `<span>${esc(c || "Not recorded")}: <b>${xs.length}</b> sent, ${fwd} to interview, ${xs.filter((a) => a.status === "Rejected").length} rejected</span>` : "";
+    }).filter(Boolean);
+    const channelLine = list.some((a) => a.channel) ? `<p class="apps-channels">${byChannel.join("")}</p>` : "";
     $("#apps-summary").innerHTML = list.length ? `<p class="apps-counts">${[["Applied", count("Applied")], ["Interviewing", count("Interviewing")], ["Offer", count("Offer") + count("Accepted")], ["Closed", count("Rejected") + count("Withdrawn") + count("No reply")]]
-      .map(([k, n]) => `<span><b>${n}</b> ${k.toLowerCase()}</span>`).join("")}<span><b>${totalVisitors}</b> link visitor${totalVisitors === 1 ? "" : "s"}</span></p>
+      .map(([k, n]) => `<span><b>${n}</b> ${k.toLowerCase()}</span>`).join("")}<span><b>${totalVisitors}</b> link visitor${totalVisitors === 1 ? "" : "s"}</span></p>${channelLine}
       <p class="help">${visits ? `Visitor counts come from GoatCounter every hour${totalVisitors ? `; the last new visit was recorded ${esc(fmtDay(Object.values(visits.links || {}).map((d) => d.last).filter(Boolean).sort().at(-1) || visits.updated.slice(0, 10)))}` : "; nobody has opened a tailored link yet"}. People who block trackers aren't counted, so a link can be opened without showing up here.` : "Visitor counts appear here once the hourly <code>Visit counts</code> workflow has run (it needs the <code>GOATCOUNTER_TOKEN</code> secret)."}</p>` : "";
     // newest first: by the date you applied (not applied yet counts as today), then most recently added
     const sorted = list.map((a, i) => [a, i]).sort(([a, i], [b, j]) => String(b.applied || todayIso()).localeCompare(String(a.applied || todayIso())) || j - i).map(([a]) => a);
@@ -755,6 +766,7 @@
           await enterStudio();
           $("#jd").value = `${j.title}\n${j.company}${j.place ? ", " + j.place : ""}\n\n${j.description || ""}`.trim();
           $("#company").value = j.company || "";
+          $("#why").value = ""; // a reason belongs to one job
           $("#jd").dispatchEvent(new Event("input", { bubbles: true }));
           $("#jd-form").scrollIntoView({ behavior: "smooth", block: "start" });
           if ((j.description || "").length < 400) toast("The posting's text is short; paste the full description from the job page if you have it.");
@@ -1035,7 +1047,7 @@ Hard rules
 8. Skills with "evidence": "coursework only" were learned in a degree, not used in work or projects. Include one only if the job asks for it, and then only in a skill group named for coursework (in ${lang}, e.g. "Coursework"), never in bullets or the profile as practical experience.
 8b. In English, use ${british ? "British spelling (organise, recognised, modelling, colour, centre)" : "American spelling (organize, recognized, analyze, modeling, color, center), as the graph does"} consistently in the CV and the letter.
 9. If the candidate's availability is given, state it once, in the cover letter's last paragraph, in your own words. Otherwise say nothing about start dates.
-10. The cover letter is 230 to 340 words in 4 or 5 paragraphs, specific to this company and role. Paragraph 1 is a short opening of one or two sentences (at most 50 words): what the candidate offers for the job's central need, said plainly as a summary of graph facts, with no claim or number the graph does not support. If the candidate's note gives a reason for wanting this job, it belongs in this opening. Do not open with a description of the job, the team or the company. The middle paragraphs give the evidence, the strongest graph facts first. The last paragraph ends with one sentence offering to discuss a specific topic drawn from this job's strongest matches in fit (for example, how the candidate would approach one of the job's concrete tasks, in your own words), never a generic line about "this experience", "your team" or "the role". Make it specific through which facts you choose and how you connect them, not by echoing the job ad: never repeat more than four consecutive words of the job description (tool names and the job title excepted), and do not reuse its internal names and jargon (project names, acronyms, initiatives). Give reasons for wanting this job only if the candidate's notes state them; never make one up from the job ad. No clichés such as "I am writing to express my interest". Do not include the address block, date or signature; the app adds them.
+10. The cover letter is 230 to 340 words in 4 or 5 paragraphs, specific to this company and role. Paragraph 1 is a short opening of one or two sentences (at most 50 words): what the candidate offers for the job's central need, said plainly as a summary of graph facts, with no claim or number the graph does not support. If the candidate gives a reason for wanting this job (their stated reason, or one in their note), it belongs in this opening, kept as close to their own words as the letter's language allows. Do not open with a description of the job, the team or the company. The middle paragraphs give the evidence, the strongest graph facts first. The last paragraph ends with one sentence offering to discuss a specific topic drawn from this job's strongest matches in fit (for example, how the candidate would approach one of the job's concrete tasks, in your own words), never a generic line about "this experience", "your team" or "the role". Make it specific through which facts you choose and how you connect them, not by echoing the job ad: never repeat more than four consecutive words of the job description (tool names and the job title excepted), and do not reuse its internal names and jargon (project names, acronyms, initiatives). Give reasons for wanting this job only if the candidate states them; never make one up from the job ad. No clichés such as "I am writing to express my interest". Do not include the address block, date or signature; the app adds them.
 11. Write everything in ${lang}. Return section titles in that language too.
 12. Respond with one JSON object only, no markdown, matching this shape:
 {
@@ -1067,7 +1079,7 @@ ${JSON.stringify(factsForModel())}
 JOB DESCRIPTION
 ${input.jd}
 
-${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring contact: ${input.contact}\n` : ""}${input.notes ? `Candidate's note on emphasis: ${input.notes}\n` : ""}${availability() ? `Candidate's availability: ${availability()}\n` : ""}CV length: ${pages} page${pages > 1 ? "s" : ""}.`;
+${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring contact: ${input.contact}\n` : ""}${input.notes ? `Candidate's note on emphasis: ${input.notes}\n` : ""}${input.why ? `Candidate's reason for wanting this job, in their own words: ${input.why}\n` : ""}${availability() ? `Candidate's availability: ${availability()}\n` : ""}CV length: ${pages} page${pages > 1 ? "s" : ""}.`;
     return { system, user };
   }
 
@@ -1353,7 +1365,7 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
     e.preventDefault();
     const input = {
       jd: $("#jd").value.trim(), company: $("#company").value.trim(), contact: $("#contact").value.trim(),
-      lang: $("#lang").value, length: $("#length").value, notes: $("#notes").value.trim(), wantLetter: $("#want-letter").checked,
+      lang: $("#lang").value, length: $("#length").value, notes: $("#notes").value.trim(), why: $("#why").value.trim(), wantLetter: $("#want-letter").checked,
       ...($("#local-only")?.checked ? { localOnly: true } : {})
     };
     if (input.jd.length < 80) { status("Paste the full job description, at least a few lines.", true); return; }
@@ -1420,7 +1432,7 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
   }
   function openEntry(x) {
     current = x;
-    Object.entries({ jd: "jd", company: "company", contact: "contact", lang: "lang", length: "length", notes: "notes" }).forEach(([k, id]) => ($("#" + id).value = x.input[k] ?? ""));
+    Object.entries({ jd: "jd", company: "company", contact: "contact", lang: "lang", length: "length", notes: "notes", why: "why" }).forEach(([k, id]) => ($("#" + id).value = x.input[k] ?? ""));
     $("#want-letter").checked = !!x.input.wantLetter;
     if ($("#local-only")) $("#local-only").checked = !!x.input.localOnly;
     renderResult(x);
@@ -2235,6 +2247,11 @@ ${fontLink()}
   $$("[data-export]").forEach((b) => b.addEventListener("click", async () => {
     if (!current) return;
     const [doc, kind] = b.dataset.export.split("-");
+    // a letter with no reason of your own for applying: ask once per letter before it leaves
+    if (doc === "cl" && kind !== "copy" && !current.input?.why && !current.askedWhy) {
+      current.askedWhy = true;
+      if (!confirm("This letter gives no reason of your own for applying. A line or two in your words (Why this job) is one of the few parts of a letter recruiters still trust.\n\nExport anyway?")) return;
+    }
     const root = doc === "cv" ? $("#cv-paper") : $("#cl-paper");
     const name = fileBase(doc === "cv" ? "CV" : "Cover-letter");
     try {

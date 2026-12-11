@@ -543,6 +543,8 @@ a.btn { text-decoration: none; color: var(--ink); display: inline-flex; align-it
 .apps { max-width: 820px; }
 .apps-counts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 0; font-size: 15px; }
 .apps-counts b { font-size: 20px; margin-right: 3px; }
+.apps-channels { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 6px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.app-channel { font-weight: 600; }
 .apps-unlinked { margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .app { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px 12px; margin: 0 0 12px; }
 .app.closed { background: var(--surface-2); }
