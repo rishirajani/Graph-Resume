@@ -81,9 +81,17 @@
      in it, and who confirms or disputes it. Each outcome:
        { id, text, part: "led" | "contributed" | "supported",
          from: "words from one of the item's highlights" (optional; links the result to it),
-         measure / baseline: { value | min | max, unit: "P1" (UN/CEFACT code, P1 = percent) } (optional),
+         figures (optional), each { value | min | max, unit, qualifier }:
+           measure: the level reached; baseline: the level before;
+           change: how much it moved, signed (a fall is negative);
+           unit: a UN/CEFACT code ("P1" percent, "C62" a number) or "bp", "pp" or "times";
+           qualifier: "about", "at least", "at most" or "exactly",
+         visibility: "public" | "internal" (published without its figures; give publicText,
+           the result without the figure) | "confidential" (never published) (optional; not yet
+           decided if left out),
          start, end (optional),
-         statedBy: { name, url, type } and source: { name, url, type } when someone else states it,
+         statedBy: { name, url, type } (or a list, which may include "me") and source: { name, url,
+           type } when someone else states it,
          confirmations: [ { standing, stance, given: "YYYY-MM-DD", about: "part" | "result", by } ] }
      `by` (who confirmed) is private: it is never published. Status is never stored; it is
      worked out here the same way as Weft Outcomes' competency questions. */
@@ -91,6 +99,13 @@
   const PARTS = ["led", "contributed", "supported"];
   const CONFIRMING = ["manager", "client", "assessor", "organisation"];
   const outcomesOf = (n) => (Array.isArray(n?.outcomes) ? n.outcomes : []);
+  const WEFT_UNITS = { bp: "wfo:unit-basis-point", pp: "wfo:unit-percentage-point", times: "wfo:unit-times" };
+  const QUALIFIERS = { about: "about", "at least": "at-least", "at most": "at-most", exactly: "exactly" };
+  const VISIBILITY = ["public", "internal", "confidential"];
+  const FIGURES = ["measure", "change", "baseline"];
+  // who states an outcome: "me" or { name, url, type }, as a list
+  const statersOf = (o) => (o.statedBy == null ? ["me"] : Array.isArray(o.statedBy) ? o.statedBy : [o.statedBy]);
+  const othersOf = (o) => statersOf(o).filter((p) => p !== "me");
   // the one highlight of an item that contains `from`; null if none or more than one does
   function highlightFor(n, o) {
     if (!o.from) return null;
@@ -118,7 +133,23 @@
       if (!o.text) out.push(`${where}: needs text (what happened).`);
       if (!PARTS.includes(o.part)) out.push(`${where}: part must be led, contributed or supported.`);
       if (o.from && !highlightFor(n, o)) out.push(`${where}: "${o.from}" must appear in exactly one of the item's highlights.`);
-      if (o.statedBy && !(o.source && o.source.name)) out.push(`${where}: an outcome someone else states needs a source with a name.`);
+      if (othersOf(o).length && !(o.source && o.source.name)) out.push(`${where}: an outcome someone else states needs a source with a name.`);
+      if (othersOf(o).some((p) => !p || !p.name)) out.push(`${where}: each party in statedBy is "me" or has a name.`);
+      for (const f of FIGURES) {
+        const q = o[f];
+        if (q == null) continue;
+        const nums = ["value", "min", "max"].filter((k) => q[k] != null);
+        if (!nums.length || nums.some((k) => typeof q[k] !== "number" || !isFinite(q[k]))) out.push(`${where}: ${f} needs a number as value, or min and/or max.`);
+        if (q.value != null && (q.min != null || q.max != null)) out.push(`${where}: ${f} is a value or a range, not both.`);
+        if (q.min != null && q.max != null && q.min > q.max) out.push(`${where}: ${f}'s min is greater than its max.`);
+        if (!(WEFT_UNITS[q.unit] || /^[A-Z0-9]{2,3}$/.test(q.unit || ""))) out.push(`${where}: ${f} needs a unit: a UN/CEFACT code such as "P1" (percent), or "bp", "pp" or "times".`);
+        if (q.qualifier != null && !QUALIFIERS[q.qualifier]) out.push(`${where}: ${f}'s qualifier must be about, at least, at most or exactly.`);
+        if (q.qualifier && q.qualifier !== "about" && q.value == null) out.push(`${where}: ${f}: at least, at most and exactly go with a single value, not a range.`);
+        if (f === "change" && q.unit === "times" && nums.some((k) => q[k] <= 0)) out.push(`${where}: a change in times is after divided by before, so it is above zero.`);
+      }
+      if (o.visibility != null && !VISIBILITY.includes(o.visibility)) out.push(`${where}: visibility must be public, internal or confidential.`);
+      if (o.visibility === "internal" && /\d/.test(o.text || "") && !o.publicText) out.push(`${where}: an internal outcome is published without its figure; give publicText, the result without it.`);
+      if (o.publicText && /\d/.test(o.publicText)) out.push(`${where}: publicText should leave the figure out.`);
       for (const k of o.confirmations || []) {
         if (!["manager", "client", "assessor", "organisation", "colleague"].includes(k.standing)) out.push(`${where}: a confirmation's standing must be manager, client, assessor, organisation or colleague.`);
         if (!["confirms", "disputes"].includes(k.stance)) out.push(`${where}: a confirmation's stance must be confirms or disputes.`);
@@ -129,13 +160,26 @@
     }
     return out;
   }
-  // what visitors may see of an item's outcomes: never who confirmed
-  const publicOutcomes = (n) => (outcomesOf(n).length
-    ? { ...n, outcomes: outcomesOf(n).map((o) => ({ ...o, confirmations: (o.confirmations || []).map(({ by, ...k }) => k) })) }
-    : n);
+  // what others may see of one outcome, or null: never who confirmed, nothing confidential, and
+  // an internal outcome without its figures
+  function publicOutcome(o) {
+    if (o.visibility === "confidential") return null;
+    const p = { ...o, confirmations: (o.confirmations || []).map(({ by, ...k }) => k) };
+    if (o.visibility === "internal") { for (const f of FIGURES) delete p[f]; delete p.from; p.text = o.publicText || o.text; }
+    delete p.publicText;
+    return p;
+  }
+  // what visitors (and employers, in tailored CVs) may see of an item's outcomes
+  const publicOutcomes = (n) => {
+    if (!outcomesOf(n).length) return n;
+    const outs = outcomesOf(n).map(publicOutcome).filter(Boolean);
+    const c = { ...n, outcomes: outs };
+    if (!outs.length) delete c.outcomes;
+    return c;
+  };
 
   // version of the shared code; must match release.json (checked when publishing)
-  const VERSION = "1.15.0";
+  const VERSION = "1.16.0";
   // where released versions are announced (copies of the code check this for updates)
   const UPSTREAM = "https://rishirajani.github.io/Graph-Resume/";
   // relations come from Weft, an open vocabulary with permanent IRIs (https://w3id.org/weft)
@@ -162,10 +206,11 @@
   function outcomeObjects(n, withPrivate) {
     const qv = (q) => {
       if (!q) return undefined;
-      const o = { "@type": "QuantitativeValue", unitCode: q.unit };
+      const o = { "@type": "QuantitativeValue", unitCode: WEFT_UNITS[q.unit] ? { "@id": WEFT_UNITS[q.unit] } : q.unit };
       if (q.value != null) o.value = q.value;
       if (q.min != null) o.minValue = q.min;
       if (q.max != null) o.maxValue = q.max;
+      if (QUALIFIERS[q.qualifier]) o["wfo:qualifier"] = { "@id": "wfo:qualifier-" + QUALIFIERS[q.qualifier] };
       return o;
     };
     const ref = (id) => ({ "@id": id });
@@ -175,11 +220,15 @@
       const out = { "@id": id, "@type": "wfo:Outcome", description: o.text };
       const hl = highlightFor(n, o); if (hl) out["wfo:fromHighlight"] = hl;
       if (o.measure) out["wfo:measure"] = qv(o.measure);
+      if (o.change) out["wfo:change"] = qv(o.change);
       if (o.baseline) out["wfo:baseline"] = qv(o.baseline);
+      if (VISIBILITY.includes(o.visibility)) out["wfo:visibility"] = ref("wfo:visibility-" + o.visibility);
       if (o.start) out.startDate = o.start;
       if (o.end) out.endDate = o.end;
-      if (o.statedBy) { out["wfo:statedBy"] = ref(id + "-author"); objs.push(party(id + "-author", o.statedBy)); }
-      else out["wfo:statedBy"] = ref("cv:me");
+      const others = othersOf(o);
+      out["wfo:statedBy"] = statersOf(o).map((p) => (p === "me" ? ref("cv:me")
+        : ref(id + "-author" + (others.length > 1 ? others.indexOf(p) + 1 : ""))));
+      others.forEach((p, i) => objs.push(party(id + "-author" + (others.length > 1 ? i + 1 : ""), p)));
       if (o.source) { out["wfo:publishedIn"] = ref(id + "-source"); objs.push(party(id + "-source", { type: "WebPage", ...o.source })); }
       objs.unshift(out);
       objs.push({ "@id": part, "@type": "wfo:Contribution", "wfo:towards": ref(id), "wfo:by": ref("cv:me"),
@@ -274,5 +323,5 @@
   }
 
   root.GRCORE = { VERSION, UPSTREAM, WEFT_NS, WEFT_DOCS, expand, matchLink, PRED, SCHEMA_TYPE, PREFIXES, isPlaceholder, clean, deriveEdges, REF_FIELDS, refsOf, publicSubset, toJsonLd, toTurtle, graphOf,
-    OUTCOMES_NS, outcomesOf, highlightFor, outcomeStatus, outcomeProblems, publicOutcomes };
+    OUTCOMES_NS, outcomesOf, highlightFor, outcomeStatus, outcomeProblems, publicOutcome, publicOutcomes, statersOf, othersOf };
 })(typeof window !== "undefined" ? window : globalThis);

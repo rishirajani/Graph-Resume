@@ -152,9 +152,10 @@ window.RESUME = {
           "part": "led",
           "from": "reducing manual reporting time",
           "text": "Manual reporting time fell by about 40% after recurring extraction and reporting were automated",
-          "measure": {
-            "value": 40,
-            "unit": "P1"
+          "change": {
+            "value": -40,
+            "unit": "P1",
+            "qualifier": "about"
           },
           "confirmations": []
         }
@@ -236,6 +237,11 @@ window.RESUME = {
           "part": "contributed",
           "from": "basis points",
           "text": "Repeat-transaction rates rose by 100-150 basis points after a lending partner restructured a policy that was rejecting repeat transactions",
+          "change": {
+            "min": 100,
+            "max": 150,
+            "unit": "bp"
+          },
           "confirmations": []
         },
         {
@@ -258,9 +264,10 @@ window.RESUME = {
           "part": "contributed",
           "from": "Cardless EMI beyond",
           "text": "The lender's success rates rose by about 10% on average after the Cardless EMI launch",
-          "measure": {
+          "change": {
             "value": 10,
-            "unit": "P1"
+            "unit": "P1",
+            "qualifier": "about"
           },
           "confirmations": []
         },
@@ -269,9 +276,10 @@ window.RESUME = {
           "part": "contributed",
           "from": "Cardless EMI beyond",
           "text": "The lender's success rate on other merchants rose by about 5% after it restarted the programme there",
-          "measure": {
+          "change": {
             "value": 5,
-            "unit": "P1"
+            "unit": "P1",
+            "qualifier": "about"
           },
           "confirmations": []
         },
@@ -280,9 +288,9 @@ window.RESUME = {
           "part": "contributed",
           "from": "14–16%",
           "text": "Drop-offs in the lending funnel fell by a reported 14-16% after funnel improvements",
-          "measure": {
-            "min": 14,
-            "max": 16,
+          "change": {
+            "min": -16,
+            "max": -14,
             "unit": "P1"
           },
           "confirmations": []
@@ -292,9 +300,10 @@ window.RESUME = {
           "part": "contributed",
           "from": "2.5x",
           "text": "Campaign activations grew over 2.5x after proof points from the December 2021 campaigns improved the growth-hacking campaigns",
-          "measure": {
-            "min": 2.5,
-            "unit": "C62"
+          "change": {
+            "value": 2.5,
+            "unit": "times",
+            "qualifier": "at least"
           },
           "confirmations": []
         },
@@ -304,8 +313,9 @@ window.RESUME = {
           "from": "defunct merchants",
           "text": "Over 100 defunct merchants that had slipped through were removed from the network after suspicious transaction patterns on inactive storefronts were investigated",
           "measure": {
-            "min": 100,
-            "unit": "C62"
+            "value": 100,
+            "unit": "C62",
+            "qualifier": "at least"
           },
           "confirmations": []
         },

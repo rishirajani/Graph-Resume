@@ -1,10 +1,11 @@
 {
-  "version": "1.15.0",
+  "version": "1.16.0",
   "date": "2026-12-11",
   "notes": [
-    "Recipient address on cover letters: an optional field on the job form; otherwise the address the posting states, copied word for word (an address that isn't in the posting is dropped, and the one used is listed to check).",
-    "Letters that run onto a second page are marked in their tab, and exporting one asks once.",
-    "CV + letter (PDF): the CV and cover letter in one file, for application forms that take a single upload."
+    "Results follow Weft Outcomes 0.2: a figure is a change (signed: a fall is negative) or a level with its baseline, in percent, a number, basis points, percentage points or times, and can be marked about, at least, at most or exactly.",
+    "Who may see a result: public, internal (published without its figures, with a figure-free text) or confidential (never published and never sent to the model). Publishing lists figures that don't have a decision yet.",
+    "A result can be stated by more than one party.",
+    "Publishing checks the public graph with Weft Outcomes' new shapes for the published copy."
   ],
   "files": [
     "index.html",

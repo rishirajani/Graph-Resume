@@ -1007,9 +1007,11 @@
       if (summary && !G.isPlaceholder(summary)) o.summary = summary;
       const hls = G.clean(n.highlights); if (hls.length) o.highlights = hls;
       // results of the work: what happened, how much of it the candidate carried, and who backs it
-      const C = window.GRCORE, outs = C.outcomesOf ? C.outcomesOf(n) : [];
+      // only what may go to an employer: nothing confidential, and internal results without their figures
+      const C = window.GRCORE, outs = (C.outcomesOf ? C.outcomesOf(n) : []).map((x) => (C.publicOutcome ? C.publicOutcome(x) : x)).filter(Boolean);
       if (outs.length) o.outcomes = outs.map((x) => ({
-        result: x.text, candidatePart: x.part, ...(x.statedBy ? { publishedBy: x.statedBy.name } : {}),
+        result: x.text, candidatePart: x.part,
+        ...((C.othersOf ? C.othersOf(x) : []).length ? { publishedBy: C.othersOf(x).map((p) => p.name).join(" and ") } : {}),
         status: { candidatePart: C.outcomeStatus(x, "part"), result: C.outcomeStatus(x, "result") }
       }));
       if (n.skills?.length) o.skills = n.skills;
