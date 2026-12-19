@@ -113,8 +113,50 @@
     $("#gh-status").textContent = !O.configured ? "Not connected." : O.error ? O.error
       : G.ownerView ? `Connected. Using your private master: ${G.allNodes.filter((n) => n.private).length} hidden from visitors.` : "Connected.";
     $("#priv-notes").value = priv.notes || "";
+    paintPhotoSettings();
+    window.GRPHOTO?.refresh().then(paintPhotoSettings);
     syncProvider();
   }
+  /* ---------------- your photo ---------------- */
+  function paintPhotoSettings() {
+    const P = window.GRPHOTO; if (!P) return;
+    const p = P.current(), on = !!window.GRUI?.ui.features.photo;
+    $("#ph-thumb").hidden = !p;
+    if (p) { $("#ph-thumb").src = p.dataUrl; $("#ph-thumb").className = "shape-" + (p.edit?.shape || "circle"); }
+    $("#ph-edit").textContent = p ? "Edit photo…" : "Add a photo…";
+    $("#ph-where").innerHTML = !p ? "For CVs (on by default for jobs in Germany, Austria and Switzerland) and, if you want, your public site."
+      : p.where === "repo" ? `Kept in <code>photo/</code> in your private repository. Public site: <b>${on ? "on" : "off"}</b> (Customize → Features → Your photo). CVs: chosen per CV with the <b>Photo</b> box next to Sections; on by default for jobs in Germany, Austria and Switzerland.`
+      : "Kept in this browser only. CVs made here can use it; connect your private repository to put it on your site or use it on other devices.";
+  }
+  $("#ph-edit").addEventListener("click", () => window.GRPHOTO?.open({
+    connected: connected(), modal: G.modal, toast,
+    onSaved: () => { paintPhotoSettings(); if (current?.result) { syncPhoto(); markPages($("#cv-paper")); } }
+  }));
+  // a CV carries the photo when you ticked it for that CV, else when the job is where photos are usual
+  function photoOn(x = current) {
+    const P = window.GRPHOTO; if (!P?.current() || !x?.result) return false;
+    return typeof x.photo === "boolean" ? x.photo : P.defaultForCountry(x.result.job?.country);
+  }
+  // the photo is placed on the page after drawing (and after your edits are restored), so it always
+  // sits in the same place: top right, or at the top of the side column
+  function syncPhoto(paper = $("#cv-paper")) {
+    const P = window.GRPHOTO, p = P?.current(), on = photoOn();
+    let el = paper.querySelector("img[data-photo]");
+    if (!on) el?.remove();
+    else {
+      if (!el) {
+        el = document.createElement("img"); el.dataset.photo = "1"; el.alt = ""; el.setAttribute("contenteditable", "false");
+        const side = paper.querySelector(".cv-side"); (side || paper).prepend(el);
+      }
+      el.className = "p-photo shape-" + (p.edit?.shape || "circle"); el.src = p.dataUrl;
+    }
+    const row = $("#cv-photo-row"); if (row) { row.hidden = !p; $("#cv-photo").checked = on; }
+  }
+  $("#cv-photo").addEventListener("change", (e) => {
+    if (!current?.result) return;
+    current.photo = e.target.checked; updateHistoryItem();
+    syncPhoto(); markPages($("#cv-paper"));
+  });
   function syncProvider() {
     const p = $("#provider").value;
     $("#base-url-field").hidden = p !== "openai-compatible";
@@ -1051,11 +1093,11 @@ Hard rules
 8. Skills with "evidence": "coursework only" were learned in a degree, not used in work or projects. Include one only if the job asks for it, and then only in a skill group named for coursework (in ${lang}, e.g. "Coursework"), never in bullets or the profile as practical experience.
 8b. In English, use ${british ? "British spelling (organise, recognised, modelling, colour, centre)" : "American spelling (organize, recognized, analyze, modeling, color, center), as the graph does"} consistently in the CV and the letter.
 9. If the candidate's availability is given, state it once, in the cover letter's last paragraph, in your own words. Otherwise say nothing about start dates.
-10. The cover letter is ${input.address ? "220 to 310" : "230 to 340"} words in 4 or 5 paragraphs, specific to this company and role. Paragraph 1 is a short opening of one or two sentences (at most 50 words): what the candidate offers for the job's central need, said plainly as a summary of graph facts, with no claim or number the graph does not support. If the candidate gives a reason for wanting this job (their stated reason, or one in their note), it belongs in this opening, kept as close to their own words as the letter's language allows. Do not open with a description of the job, the team or the company. The middle paragraphs give the evidence, the strongest graph facts first. The last paragraph ends with one sentence offering to discuss a specific topic drawn from this job's strongest matches in fit (for example, how the candidate would approach one of the job's concrete tasks, in your own words), never a generic line about "this experience", "your team" or "the role". Make it specific through which facts you choose and how you connect them, not by echoing the job ad: never repeat more than four consecutive words of the job description (tool names and the job title excepted), and do not reuse its internal names and jargon (project names, acronyms, initiatives). Give reasons for wanting this job only if the candidate states them; never make one up from the job ad. No clichés such as "I am writing to express my interest". Do not include the address block, date or signature; the app adds them. In "job.address", copy the postal address the job description gives for applications or for the employer, exactly as written (team or brand if it differs from the company, street, postcode and city, one per line), or leave it empty; never guess or complete an address.
+10. The cover letter is ${input.address ? "220 to 310" : "230 to 340"} words in 4 or 5 paragraphs, specific to this company and role. Paragraph 1 is a short opening of one or two sentences (at most 50 words): what the candidate offers for the job's central need, said plainly as a summary of graph facts, with no claim or number the graph does not support. If the candidate gives a reason for wanting this job (their stated reason, or one in their note), it belongs in this opening, kept as close to their own words as the letter's language allows. Do not open with a description of the job, the team or the company. The middle paragraphs give the evidence, the strongest graph facts first. The last paragraph ends with one sentence offering to discuss a specific topic drawn from this job's strongest matches in fit (for example, how the candidate would approach one of the job's concrete tasks, in your own words), never a generic line about "this experience", "your team" or "the role". Make it specific through which facts you choose and how you connect them, not by echoing the job ad: never repeat more than four consecutive words of the job description (tool names and the job title excepted), and do not reuse its internal names and jargon (project names, acronyms, initiatives). Give reasons for wanting this job only if the candidate states them; never make one up from the job ad. No clichés such as "I am writing to express my interest". Do not include the address block, date or signature; the app adds them. In "job.address", copy the postal address the job description gives for applications or for the employer, exactly as written (team or brand if it differs from the company, street, postcode and city, one per line), or leave it empty; never guess or complete an address. In "job.country", give the two-letter ISO code of the country where the job is based (e.g. "DE"), or leave it empty if the description doesn't say.
 11. Write everything in ${lang}. Return section titles in that language too.
 12. Respond with one JSON object only, no markdown, matching this shape:
 {
-  "job": { "title": "", "company": "", "languageCode": "en", "address": "" },
+  "job": { "title": "", "company": "", "languageCode": "en", "address": "", "country": "" },
   "fit": {
     "summary": "two or three sentences on how well the graph matches this job, honest about gaps",
     "requirements": [ { "requirement": "short requirement from the job", "evidence": ["node-id"], "strength": "strong|partial|gap", "note": "one short clause" } ]
@@ -1417,7 +1459,7 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
   let remoteDocs = null, remoteDocsError = "";
   async function pushDoc(x) {
     if (!docsOn(x)) return;
-    const p = docPath(x), body = JSON.stringify({ v: 1, at: x.at, input: x.input, result: x.result, sections: x.sections, edits: x.edits, link: x.link }) + "\n";
+    const p = docPath(x), body = JSON.stringify({ v: 1, at: x.at, input: x.input, result: x.result, sections: x.sections, edits: x.edits, link: x.link, photo: x.photo }) + "\n";
     const put = async () => { const sha = await ghPut(p, body, docSha.get(p), `Document: ${x.result?.job?.company || "?"}, ${x.result?.job?.title || "?"}`); docSha.set(p, sha || (await ghGet(p))?.sha); };
     try { await put(); }
     catch (e) { if (!/changed on GitHub/.test(e.message)) throw e; docSha.set(p, (await ghGet(p))?.sha); await put(); }   // saved from another device meanwhile: ours is the newer text
@@ -1488,7 +1530,7 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
       try {
         const f = await ghGet(b.dataset.doc); if (!f) throw new Error("It is no longer in the repository.");
         docSha.set(b.dataset.doc, f.sha);
-        const d = JSON.parse(f.text), x = { at: d.at, input: d.input, result: d.result, ...(d.sections ? { sections: d.sections } : {}), ...(d.edits ? { edits: d.edits } : {}), ...(d.link ? { link: d.link } : {}) };
+        const d = JSON.parse(f.text), x = { at: d.at, input: d.input, result: d.result, ...(d.sections ? { sections: d.sections } : {}), ...(d.edits ? { edits: d.edits } : {}), ...(d.link ? { link: d.link } : {}), ...(typeof d.photo === "boolean" ? { photo: d.photo } : {}) };
         x.result.warnings = groundingCheck(x.result, x.input);
         keepLocal(x); renderHistory(); openEntry(LS.get("history", [])[0]);
       } catch (e) { b.disabled = false; toast("Couldn't open it: " + e.message, 5000); }
@@ -1832,7 +1874,8 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
     const paper = which === "cv" ? $("#cv-paper") : $("#cl-paper");
     if (!paper.textContent.trim()) return;
     current.edits = current.edits || {};
-    current.edits[which] = cleanCopy(paper).innerHTML;
+    const copy = cleanCopy(paper); copy.querySelectorAll("img[data-photo]").forEach((i) => i.remove());
+    current.edits[which] = copy.innerHTML;
     if (which === "cv") current.edits.cvHidden = Object.fromEntries([...sectionStash].map(([k, nodes]) => [k, fragmentHtml(nodes)]));
     updateHistoryItem(); showEditState();
   }
@@ -1877,6 +1920,7 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
       }
     } else $("#cv-paper").innerHTML = renderCv(result, Object.assign(cvLook(), { hidden: [] }));
     styleCv($("#cv-paper"));
+    syncPhoto();
     if (!window.qrcode) loadQr().then(() => { refreshGraph(); markPages($("#cv-paper")); }).catch(() => {});
     applySections(); renderSectionPanel();
     if (result.coverLetter) { $("#cl-paper").innerHTML = ed.cl || renderLetter(result, input); styleCv($("#cl-paper")); }
@@ -2203,6 +2247,21 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
     let figure = null;
     if (svg && d.ImageRun) { try { figure = await svgToPng(svg, 3); } catch { figure = null; } }
     if (fig) { if (figure) { const mark = document.createElement("p"); mark.className = "p-graph-img"; fig.replaceWith(mark); } else { root.querySelector(".p-graph-cap")?.remove(); root.querySelector('h2[data-sec="graph"]')?.remove(); fig.remove(); } }
+    // the photo: floated top right beside the name, cut to its shape (Word can't round a picture)
+    let photoRun = null;
+    const ph = root.querySelector("img[data-photo]");
+    if (ph) {
+      ph.remove();
+      const p = window.GRPHOTO?.current();
+      if (p && d.ImageRun && !isLetter) {
+        try {
+          photoRun = new d.ImageRun({ type: "png", data: await window.GRPHOTO.shapedPng(p), transformation: { width: 96, height: 96 },
+            floating: { horizontalPosition: { relative: d.HorizontalPositionRelativeFrom.MARGIN, align: d.HorizontalPositionAlign.RIGHT },
+              verticalPosition: { relative: d.VerticalPositionRelativeFrom.MARGIN, align: d.VerticalPositionAlign.TOP },
+              wrap: { type: d.TextWrappingType.SQUARE, side: d.TextWrappingSide.LEFT }, margins: { left: 114300, bottom: 57150 } } });
+        } catch { photoRun = null; }
+      }
+    }
     const blocks = toBlocks(root);
     const children = blocks.map((b) => {
       if (b.kind === "figure") {
@@ -2210,7 +2269,7 @@ ${input.company ? `Company: ${input.company}\n` : ""}${input.contact ? `Hiring c
         return new Paragraph({ children: [new d.ImageRun({ type: "png", data: figure.data, transformation: { width: wPx, height: hPx } })], spacing: { before: 60, after: 60 } });
       }
       switch (b.kind) {
-        case "title": return new Paragraph({ children: mk(b.runs, { bold: true, size: isLetter ? (compact ? 30 : 32) : compact ? 34 : modern ? 44 : 40, font, ...(modern ? { color: accent } : {}) }), spacing: { after: 40 } });
+        case "title": return new Paragraph({ children: [...(photoRun ? [photoRun] : []), ...mk(b.runs, { bold: true, size: isLetter ? (compact ? 30 : 32) : compact ? 34 : modern ? 44 : 40, font, ...(modern ? { color: accent } : {}) })], spacing: { after: 40 } });
         case "lead": return new Paragraph({ children: mk(b.runs, { size: compact ? 20 : 22, ...(modern ? { color: accent } : {}) }), spacing: { after: 40 } });
         case "contact": return new Paragraph({ children: mk(b.runs, { size: 18, color: "444444" }), spacing: { after: 160 } });
         case "heading": return modern

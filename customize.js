@@ -148,6 +148,9 @@
         ${feat("copyLink", "Copy link button")}
         ${feat("counting", "Visit counting", hasCounter ? "Uses your GoatCounter code." : "Needs a GoatCounter code in resume.js; none is set.")}
         ${feat("contactForm", "Contact form", "A message form under your contact details, behind the Get in touch button.")}
+        ${feat("photo", "Your photo", window.GRPHOTO?.current()?.where === "repo"
+          ? "On your node in the graph, at the top of the text view and on the short CV. Change or edit it under Model settings → Your photo."
+          : "Add one first under Model settings → Your photo (with your private repository connected).")}
         ${feat("briefCv", "Short CV for recruiters", "Short CV and CV (PDF) buttons: a one-to-two-page summary made from the brief fields in resume.js each time the site is published.")}
         ${draft.features.contactForm ? field("Web3Forms access key", `<input type="text" id="cz-contact-key" value="${esc(draft.contactKey)}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" spellcheck="false" autocomplete="off">`,
           `With a key, messages reach your inbox without the visitor leaving the page. Get one free at <a href="https://web3forms.com" target="_blank" rel="noopener">web3forms.com</a> by entering your email; it's safe to publish. Without one, the form opens the visitor's email app.`) : ""}

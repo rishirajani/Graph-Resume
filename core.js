@@ -189,7 +189,7 @@
   };
 
   // version of the shared code; must match release.json (checked when publishing)
-  const VERSION = "1.16.1";
+  const VERSION = "1.17.0";
   // where released versions are announced (copies of the code check this for updates)
   const UPSTREAM = "https://rishirajani.github.io/Graph-Resume/";
   // relations come from Weft, an open vocabulary with permanent IRIs (https://w3id.org/weft)
@@ -269,6 +269,8 @@
       if (summary && !isPlaceholder(summary)) o.description = summary;
       if (n.headline) o.disambiguatingDescription = n.headline;
       if (n.email) o.email = n.email;
+      // a published photo (only when it's switched on: publishing adds person.photo)
+      if (n.type === "Person" && n.photo?.file) o.image = { "@id": String(base).replace(/#.*$/, "").replace(/[^/]*$/, "") + n.photo.file };
       if (n.start) o.startDate = n.start;
       if (n.end) o.endDate = n.end;
       if (n.location) o["weft:location"] = n.location;

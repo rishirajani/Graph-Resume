@@ -57,7 +57,7 @@
     skills: "folded",             // folded (skill areas only) | shown (every skill)
     startHidden: [],              // legend groups off at first: "exp", "edu", "proj", "other"
     labelSize: "normal",          // small | normal | large
-    features: { search: true, textView: true, download: true, copyLink: true, counting: true, contactForm: true, briefCv: true },
+    features: { search: true, textView: true, download: true, copyLink: true, counting: true, contactForm: true, briefCv: true, photo: false },
     contactKey: "",               // Web3Forms access key: messages arrive by email. Empty = the form opens the visitor's email app
     cv: { layout: "classic", accent: "", order: CV_SECTIONS.slice(), titles: {}, linkLabel: "Portfolio" }   // layout: classic | modern | compact | sidebar; linkLabel: the tailored link's text in the contact line
   };

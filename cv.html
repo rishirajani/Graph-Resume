@@ -23,6 +23,9 @@ h1 { font-size: 21pt; margin: 0; letter-spacing: -0.3px; color: var(--accent); l
 .headline { font-size: 10.5pt; font-weight: 600; color: var(--soft); margin-top: 3px; }
 .contact { text-align: right; font-size: 8.6pt; color: var(--soft); line-height: 1.5; }
 .contact span { white-space: nowrap; }
+.who { display: flex; align-items: center; gap: 12px; }
+.photo { width: 24mm; height: 24mm; object-fit: cover; flex: none; }
+.photo.shape-circle { border-radius: 50%; } .photo.shape-rounded { border-radius: 16%; }
 .grid { display: grid; grid-template-columns: 54mm minmax(0, 1fr); column-gap: 7mm; align-items: start; }
 main { grid-column: 2; grid-row: 1; }
 aside { grid-column: 1; grid-row: 1; background: var(--side); padding: 8px 9px 10px; border-radius: 3px; font-size: 8.8pt; }
@@ -66,7 +69,7 @@ li::marker { color: var(--accent); }
 <nav class="bar" aria-label="Other versions"><a href="./">← Interactive version</a><a class="pdf" href="cv.pdf" download="Rishi-Rajani-CV.pdf">Download PDF</a></nav>
 <div class="page">
 <header>
-  <div><h1>Rishi Rajani</h1><div class="headline">Data Engineer · Python, SQL, BI, knowledge graphs</div></div>
+  <div class="who"><div><h1>Rishi Rajani</h1><div class="headline">Data Engineer · Python, SQL, BI, knowledge graphs</div></div></div>
   <div class="contact"><span>Stuttgart, Germany (open to relocation)</span><br><span><a href="mailto:rishirajani078@gmail.com">rishirajani078@gmail.com</a></span><br><span><a href="https://linkedin.com/in/rishi-rajani-076794109/">linkedin.com/in/rishi-rajani-076794109</a></span><br><span><a href="https://github.com/rishirajani">github.com/rishirajani</a></span></div>
 </header>
 <div class="grid">

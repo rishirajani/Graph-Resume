@@ -120,6 +120,7 @@
     clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), ms);
   }
   function modal(title, html) {
+    $("#modal").classList.remove("wide");
     $("#modal-title").textContent = title; $("#modal-body").innerHTML = html; $("#modal").hidden = false;
     $("#modal-close").focus();
   }
@@ -154,6 +155,20 @@
   const UI = window.GRUI ? window.GRUI.ui : { startView: "graph", skills: "folded", startHidden: [], features: { search: true, textView: true, download: true, copyLink: true, counting: true } };
   const hiddenTypes = new Set(FILTERS.filter((f) => UI.startHidden.includes(f.key)).flatMap((f) => f.types));
   let showSkills = UI.skills === "shown"; // by default individual skills stay folded into their areas until asked for
+  // your photo: the published one, or on your own devices the one in your private repository
+  let photo = window.GRPHOTO?.forSite(R, UI) || null;
+  const photoHtml = (cls) => (photo ? `<img class="${cls} shape-${esc(photo.shape)}" src="${esc(photo.url)}" alt="${esc(me.name)}">` : "");
+  if (window.GR_OWNER?.configured && window.GRPHOTO) window.GRPHOTO.refresh().then(() => {
+    const p = window.GRPHOTO.forSite(R, UI);
+    if ((p && p.url) === (photo && photo.url)) return;
+    photo = p;
+    const node = cy?.$id("me");
+    if (node?.nonempty()) {
+      if (p) node.data({ photo: p.url, size: TYPE.Person.size * 1.35, photoShape: p.shape === "circle" ? "ellipse" : p.shape === "square" ? "rectangle" : "round-rectangle" });
+      else { node.removeData("photo"); node.data("size", TYPE.Person.size); }
+    }
+    if ($("#read-body")?.innerHTML.trim()) renderRead();
+  });
   function renderLegend() {
     $("#legend").innerHTML = FILTERS.map((f) => {
       const isSkill = f.key === "skill";
@@ -244,6 +259,9 @@
         { selector: "edge", style: { "line-color": css("--rule"), "target-arrow-color": css("--rule") } }
       );
     }
+    // your photo on your own node (Customize → Features → Your photo)
+    base.push({ selector: "node[photo]", style: { shape: "data(photoShape)", "background-image": "data(photo)", "background-fit": "cover", "background-clip": "node",
+      "background-fill": "solid", "background-opacity": 1, "border-width": 3, "border-color": "data(color)", "border-opacity": 1, "border-style": "solid" } });
     // label size setting: scale every font size
     const k = parseFloat(css("--label-scale")) || 1;
     if (k !== 1) base.forEach((r) => { if (typeof r.style["font-size"] === "number") r.style = { ...r.style, "font-size": r.style["font-size"] * k }; });
@@ -275,7 +293,9 @@
       ...shownNodes.map((n) => {
         const base = TYPE[n.type]?.size || 18;
         const size = n.type === "Skill" ? base + Math.min(14, (deg[n.id] || 1) * 2.2) : base;
-        return { data: { id: n.id, label: displayLabel(n), type: n.type, color: colorOf(n), size, draft: n.draft ? 1 : 0 }, classes: n.private ? "hidden-item" : "" };
+        const d = { id: n.id, label: displayLabel(n), type: n.type, color: colorOf(n), size, draft: n.draft ? 1 : 0 };
+        if (n.type === "Person" && photo) { d.photo = photo.url; d.size = size * 1.35; d.photoShape = photo.shape === "circle" ? "ellipse" : photo.shape === "square" ? "rectangle" : "round-rectangle"; }
+        return { data: d, classes: n.private ? "hidden-item" : "" };
       }),
       ...shownEdges.map((e) => ({ data: { ...e, label: PRED[e.pred][0] } })),
       ...areaEdges().map((e) => ({ data: { ...e, label: "draws on" }, classes: "agg" }))
@@ -521,6 +541,7 @@
     const triples = triplesFor(id, shownEdges);
     $("#drawer-body").innerHTML = `
       <div class="kind" style="--c:${colorOf(n)}"><span class="dot"></span>${esc(kind)}${n.draft && drafts ? '<span class="draft-tag">draft</span>' : ""}${n.private ? '<span class="draft-tag hidden-tag">hidden from visitors</span>' : ""}</div>
+      ${n.type === "Person" ? photoHtml("drawer-photo") : ""}
       <h2 id="drawer-title">${esc(n.label || n.name)}</h2>
       ${m.length ? `<p class="meta">${m.map(esc).join(", ")}</p>` : ""}
       ${n.type === "Person" && n.headline ? `<p class="summary">${esc(n.headline)}</p>` : ""}
@@ -637,6 +658,7 @@
       .map((n) => `<div class="item"><h3>${esc(n.label)}${n.draft && drafts ? '<span class="draft-tag">draft</span>' : ""}</h3>${meta(n).length ? `<p class="meta">${esc(meta(n).join(", "))}</p>` : ""}</div>`).join("");
 
     $("#read-body").innerHTML = `
+      ${photoHtml("read-photo")}
       <h1 id="sec-top">${esc(me.name)}</h1>
       <p class="lede">${esc(me.headline || "")}</p>
       <p class="contact">${[me.location, me.email].filter(Boolean).map(esc).join(", ")}${(me.links || []).map((l) => `, <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</p>

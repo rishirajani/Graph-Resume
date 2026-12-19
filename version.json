@@ -1,16 +1,16 @@
 {
-  "version": "1.16.1",
-  "date": "2026-12-11",
+  "version": "1.17.0",
+  "date": "2026-12-19",
   "notes": [
-    "Tailored links: a hidden item added to a link now carries its results as visitors would see them (no confirmers, nothing confidential, internal results without figures).",
-    "The owner's visitor view and the public JSON-LD/Turtle download apply the same result rules as the published site.",
-    "Publishing stops if an internal or confidential result's figure is still in its highlight, and lists results whose figures have no visibility decision yet.",
-    "A confirmation of your own work is dropped before anything is shared, so statuses match everywhere; an empty statedBy counts as you; percentage points and times are only allowed on changes."
+    "Your photo: add one under Model settings → Your photo and edit it there (move, zoom, turn, straighten, brightness, contrast, colour, black and white, and a circle, rounded or square shape). The original is kept, so every edit starts again from it; camera, date and location details are removed.",
+    "It's kept in photo/ in your private repository and appears on your public site (your node in the graph, the text view and the short CV) only when Your photo is on in Customize → Features.",
+    "CVs carry it per CV, with a Photo box next to Sections: on by default for jobs in Germany, Austria and Switzerland, off elsewhere. Word exports place it top right."
   ],
   "files": [
     "index.html",
     "ui.js",
     "core.js",
+    "photo.js",
     "owner.js",
     "loader.js",
     "app.js",

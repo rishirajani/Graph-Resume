@@ -7,7 +7,7 @@
 <meta name="description" content="Rishi Rajani's resume as an explorable knowledge graph: experience, education, projects and skills, and how they connect.">
 <meta property="og:title" content="Rishi Rajani · Resume graph">
 <meta property="og:description" content="An explorable knowledge graph of experience, education, projects and skills.">
-<link rel="stylesheet" href="styles.css?v=4166e923b1">
+<link rel="stylesheet" href="styles.css?v=fdc86943bf">
 <link rel="alternate" type="text/turtle" href="resume.ttl" title="This resume as RDF (Turtle)">
 <link rel="alternate" type="application/ld+json" href="resume.jsonld" title="This resume as JSON-LD">
 </head>
@@ -177,6 +177,11 @@
       <label for="priv-notes" style="margin-top:10px">Private notes</label>
       <textarea id="priv-notes" rows="4" spellcheck="false" placeholder="One per line as  node-id: note&#10;e.g.  e-be: GPA …"></textarea>
     </details>
+    <details class="field" id="photo-settings">
+      <summary>Your photo</summary>
+      <div class="ph-summary"><img id="ph-thumb" alt="Your photo" hidden><p class="help" id="ph-where"></p></div>
+      <button class="btn ghost small" id="ph-edit" type="button">Add a photo…</button>
+    </details>
     <label class="check"><input type="checkbox" id="show-drafts"> Mark draft nodes on the graph (only on this device)</label>
     <div class="row end">
       <button class="btn ghost" id="settings-forget" type="button">Remove keys from this browser</button>
@@ -338,6 +343,7 @@
             <button class="btn ghost small" data-restore="cv" type="button" hidden>Restore generated text</button>
             <button class="btn ghost small" id="cv-link-tab" type="button">Tailored link…</button>
             <button class="btn ghost small" id="cv-sections-btn" type="button" aria-expanded="false" aria-controls="cv-sections">Sections…</button>
+            <label class="check inline" id="cv-photo-row" hidden title="On by default for jobs in Germany, Austria and Switzerland"><input type="checkbox" id="cv-photo"> Photo</label>
           </div>
         </div>
         <div class="sec-panel" id="cv-sections" hidden></div>
@@ -378,10 +384,11 @@
 
 <script src="resume.js"></script>
 <script src="owner.js?v=7d9c00eada"></script>
-<script src="ui.js?v=e74a6967a6"></script>
-<script src="core.js?v=6b4bd25f2d"></script>
+<script src="ui.js?v=eb351f1a2a"></script>
+<script src="core.js?v=fef37d505f"></script>
+<script src="photo.js?v=6b97f7c8a2"></script>
 <script src="lib/cytoscape.min.js?v=081591ab73"></script>
-<script>window.GR_V = {"ui.js":"e74a6967a6","core.js":"6b4bd25f2d","owner.js":"7d9c00eada","loader.js":"66afa40750","app.js":"cc0f5591ba","studio.js":"f8a17eda90","customize.js":"4ca7d90498","styles.css":"4166e923b1","lib/cytoscape.min.js":"081591ab73","lib/docx.js":"e018e1d427","lib/qrcode.js":"18ae399f81"};</script>
+<script>window.GR_V = {"ui.js":"eb351f1a2a","core.js":"fef37d505f","photo.js":"6b97f7c8a2","owner.js":"7d9c00eada","loader.js":"66afa40750","app.js":"62829b8b16","studio.js":"50b9a67642","customize.js":"f4047961c6","styles.css":"fdc86943bf","lib/cytoscape.min.js":"081591ab73","lib/docx.js":"e018e1d427","lib/qrcode.js":"18ae399f81"};</script>
 <script src="loader.js?v=66afa40750"></script>
 </body>
 </html>
