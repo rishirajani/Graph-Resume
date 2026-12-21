@@ -549,7 +549,7 @@ window.RESUME = {
       "label": "Bachelor's, Computer Engineering",
       "school": "sch-tsec",
       "start": "2015-08",
-      "end": "2019-07",
+      "end": "2019-05",
       "skills": [
         "s-agile"
       ]
@@ -569,9 +569,9 @@ window.RESUME = {
       "school": "sch-rubika",
       "partner": "o-ubisoft",
       "start": "2019-08",
-      "end": "2020-02",
+      "end": "2020-03",
       "location": "Pune, India",
-      "summary": "Six-month programme in game testing jointly conducted by Ubisoft Pune and Rubika: four months of coursework at Rubika followed by the Ubisoft internship. Coursework covered industry research, the video-game development life cycle, game art and design concepts, frameworks for testing video games, bug-reporting tools, and project and team management.",
+      "summary": "Six-month programme in game testing jointly conducted by Ubisoft Pune and Rubika, which in the end ran seven months: four months of coursework at Rubika followed by three months on the Ubisoft internship. Coursework covered industry research, the video-game development life cycle, game art and design concepts, frameworks for testing video games, bug-reporting tools, and project and team management.",
       "skills": [
         "s-gamedesign",
         "s-gameqa"
@@ -1615,7 +1615,7 @@ window.RESUME = {
       "id": "l-sd",
       "type": "Language",
       "label": "Sindhi",
-      "level": "Basic",
+      "level": "Native",
       "exactMatch": [
         "wd:Q33997"
       ]

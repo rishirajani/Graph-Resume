@@ -164,7 +164,7 @@ cv:e-be a schema:EducationalOccupationalCredential ;
     schema:name "Bachelor's, Computer Engineering" ;
     weft:kind "Education" ;
     schema:startDate "2015-08" ;
-    schema:endDate "2019-07" ;
+    schema:endDate "2019-05" ;
     weft:at cv:sch-tsec ;
     weft:trainedIn cv:s-agile .
 
@@ -175,9 +175,9 @@ cv:sch-rubika a schema:CollegeOrUniversity ;
 cv:e-rubika a schema:EducationalOccupationalCredential ;
     schema:name "Certificate, Game Testing in Quality Control" ;
     weft:kind "Education" ;
-    schema:description "Six-month programme in game testing jointly conducted by Ubisoft Pune and Rubika: four months of coursework at Rubika followed by the Ubisoft internship. Coursework covered industry research, the video-game development life cycle, game art and design concepts, frameworks for testing video games, bug-reporting tools, and project and team management." ;
+    schema:description "Six-month programme in game testing jointly conducted by Ubisoft Pune and Rubika, which in the end ran seven months: four months of coursework at Rubika followed by three months on the Ubisoft internship. Coursework covered industry research, the video-game development life cycle, game art and design concepts, frameworks for testing video games, bug-reporting tools, and project and team management." ;
     schema:startDate "2019-08" ;
-    schema:endDate "2020-02" ;
+    schema:endDate "2020-03" ;
     weft:location "Pune, India" ;
     weft:ledTo cv:r-ubisoft ;
     weft:at cv:sch-rubika ;
@@ -765,7 +765,7 @@ cv:l-mr a schema:Language ;
 cv:l-sd a schema:Language ;
     schema:name "Sindhi" ;
     weft:kind "Language" ;
-    weft:proficiency "Basic" ;
+    weft:proficiency "Native" ;
     skos:exactMatch wd:Q33997 .
 
 cv:profile a schema:ProfilePage ;

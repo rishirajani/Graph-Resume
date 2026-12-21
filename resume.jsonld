@@ -598,7 +598,7 @@
       "name": "Bachelor's, Computer Engineering",
       "weft:kind": "Education",
       "startDate": "2015-08",
-      "endDate": "2019-07",
+      "endDate": "2019-05",
       "weft:at": [
         {
           "@id": "cv:sch-tsec"
@@ -621,9 +621,9 @@
       "@type": "EducationalOccupationalCredential",
       "name": "Certificate, Game Testing in Quality Control",
       "weft:kind": "Education",
-      "description": "Six-month programme in game testing jointly conducted by Ubisoft Pune and Rubika: four months of coursework at Rubika followed by the Ubisoft internship. Coursework covered industry research, the video-game development life cycle, game art and design concepts, frameworks for testing video games, bug-reporting tools, and project and team management.",
+      "description": "Six-month programme in game testing jointly conducted by Ubisoft Pune and Rubika, which in the end ran seven months: four months of coursework at Rubika followed by three months on the Ubisoft internship. Coursework covered industry research, the video-game development life cycle, game art and design concepts, frameworks for testing video games, bug-reporting tools, and project and team management.",
       "startDate": "2019-08",
-      "endDate": "2020-02",
+      "endDate": "2020-03",
       "weft:location": "Pune, India",
       "weft:ledTo": [
         {
@@ -2349,7 +2349,7 @@
       "@type": "Language",
       "name": "Sindhi",
       "weft:kind": "Language",
-      "weft:proficiency": "Basic",
+      "weft:proficiency": "Native",
       "skos:exactMatch": [
         {
           "@id": "http://www.wikidata.org/entity/Q33997"
