@@ -672,6 +672,11 @@
     const count = (s) => list.filter((a) => a.status === s).length;
     const totalVisitors = Object.values(visits?.links || {}).reduce((n, d) => n + (d.visitors || 0), 0);
     const unlinked = links.filter((l) => !l.off && !list.some((a) => a.link === l.id));
+    // an application added before its link was made: offer to join the two instead of adding it again
+    const appFor = (l) => {
+      const same = list.filter((a) => !a.link && jobCompanyKey(a.company) === jobCompanyKey(l.company));
+      return same.find((a) => jobTitleKey(a.role) === jobTitleKey(l.role)) || (same.length === 1 && !(same[0].role && l.role) ? same[0] : null);
+    };
     // outcomes by channel, once at least one application records its channel
     const byChannel = [...APP_CHANNEL, ""].map((c) => {
       const xs = list.filter((a) => (a.channel || "") === c && a.status !== "Preparing");
@@ -684,9 +689,18 @@
       <p class="help">${visits ? `Visitor counts come from GoatCounter every hour${totalVisitors ? `; the last new visit was recorded ${esc(fmtDay(Object.values(visits.links || {}).map((d) => d.last).filter(Boolean).sort().at(-1) || visits.updated.slice(0, 10)))}` : "; nobody has opened a tailored link yet"}. People who block trackers aren't counted, so a link can be opened without showing up here.` : "Visitor counts appear here once the hourly <code>Visit counts</code> workflow has run (it needs the <code>GOATCOUNTER_TOKEN</code> secret)."}</p>` : "";
     // newest first: by the date you applied (not applied yet counts as today), then most recently added
     const sorted = list.map((a, i) => [a, i]).sort(([a, i], [b, j]) => String(b.applied || todayIso()).localeCompare(String(a.applied || todayIso())) || j - i).map(([a]) => a);
-    body.innerHTML = (unlinked.length ? `<div class="note apps-unlinked"><b>Tailored links without an application:</b> ${unlinked.map((l) => `<button class="btn ghost small" type="button" data-from-link="${esc(l.id)}">Add ${esc(l.company || l.id)}</button>`).join(" ")}</div>` : "")
+    body.innerHTML = (unlinked.length ? `<div class="note apps-unlinked"><b>Tailored links without an application:</b> ${unlinked.map((l) => { const a = appFor(l); return a
+      ? `<button class="btn ghost small" type="button" data-join-link="${esc(l.id)}" data-app="${esc(a.id)}">Attach to your ${esc(a.company || l.company)} application</button>`
+      : `<button class="btn ghost small" type="button" data-from-link="${esc(l.id)}">Add ${esc(l.company || l.id)}</button>`; }).join(" ")}</div>` : "")
       + (sorted.length ? sorted.map((a) => appCard(a, links, visits)).join("") : `<p class="help">No applications yet. Add one with <b>New application</b>.</p>`);
 
+    $$("#apps-body [data-join-link]").forEach((b) => b.addEventListener("click", () => {
+      b.disabled = true;
+      save((as) => {
+        const x = as.find((y) => y.id === b.dataset.app); if (!x) throw new Error("This application was deleted in the meantime.");
+        x.link = b.dataset.joinLink;
+      }, `Application ${list.find((a) => a.id === b.dataset.app)?.company || ""}: tailored link ${b.dataset.joinLink}`);
+    }));
     $$("#apps-body [data-from-link]").forEach((b) => b.addEventListener("click", () => {
       const l = links.find((x) => x.id === b.dataset.fromLink);
       showForm({ company: l.company, role: l.role, link: l.id, status: "Applied", applied: (l.created || todayIso()).slice(0, 10) }, true);
