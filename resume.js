@@ -4,7 +4,7 @@
 window.RESUME = {
   "site": {
     "ui": {
-      "theme": "udaipur",
+      "theme": "paper",
       "contactKey": "aa41e73a-7ac7-48bc-9d04-aa09b831cb6c"
     },
     "title": "Rishi Rajani · Resume graph",
