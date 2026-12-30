@@ -745,14 +745,14 @@ window.RESUME = {
     {
       "id": "p-heat",
       "type": "Project",
-      "brief": "Two-person team: Python pipeline building an RDF/OWL graph of 5,801 buildings (about 222,000 triples), queried with SPARQL; its ranking agreed with Landsat surface temperature (Spearman ρ = 0.61).",
+      "brief": "Four-person team: Python pipeline building an RDF/OWL graph of 5,801 buildings (about 222,000 triples), queried with SPARQL; its ranking agreed with Landsat surface temperature (Spearman ρ = 0.61).",
       "label": "Urban Heat Risk Knowledge Graph",
       "short": "Urban Heat Risk KG",
       "start": "2026-05",
       "end": "2026-09",
       "url": "https://github.com/adam979/HeatRiskReasoning",
       "highlights": [
-        "In a two-person team, built an RDF/OWL knowledge graph of heat risk in Stuttgart-Mitte that links CityGML LoD2 buildings, climate observations, OpenStreetMap vegetation, terrain and satellite land cover through shared zone and building URIs, reusing BOT, GeoSPARQL and SOSA/SSN; it covers 5,801 buildings in about 222,000 triples and is queried with SPARQL.",
+        "In a four-person team, built an RDF/OWL knowledge graph of heat risk in Stuttgart-Mitte that links CityGML LoD2 buildings, climate observations, OpenStreetMap vegetation, terrain and satellite land cover through shared zone and building URIs, reusing BOT, GeoSPARQL and SOSA/SSN; it covers 5,801 buildings in about 222,000 triples and is queried with SPARQL.",
         "Reworked the ontology (an assessment-node pattern, the class hierarchy and the namespaces) and restructured the pipeline around it: wrote the composite risk score and the pipeline orchestrator, added OpenStreetMap enrichment, and refactored the CityGML converter, climate ingestion and reasoner.",
         "Replaced hard-coded indicators with measured data: topographic exposure from DGM1 terrain (TPI) instead of fixed per-zone basin depths, and Copernicus CLMS tree canopy and imperviousness instead of a fixed imperviousness of 0.80.",
         "Added a 100 m sub-zone grid of 400 cells that re-resolves four of the six indicators per cell, turning four flat zone scores into a continuous risk gradient.",
